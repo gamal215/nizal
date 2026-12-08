@@ -469,27 +469,27 @@
       const pollBack = P(-13, -9);
       const pollFront = P(3, -9);
       const eyeTop = P(3, 3);
-      const hornTop = P(14, 21);
-      const edgeApex = P(0, 30);
-      const hornBeard = P(-14, 27);
+      const hornTop = P(15, 22);
+      const edgeApex = P(-1, 32);
+      const hornBeard = P(-17, 30);
       const eyeBottom = P(-13, 3);
-      ctx.fillStyle = "#d3dde6";
+      ctx.fillStyle = "#1d1319";
       ctx.beginPath();
       ctx.moveTo(pollBack.x, pollBack.y);
       ctx.lineTo(pollFront.x, pollFront.y);
       ctx.lineTo(eyeTop.x, eyeTop.y);
       ctx.quadraticCurveTo(P(11, 11).x, P(11, 11).y, hornTop.x, hornTop.y);
-      ctx.quadraticCurveTo(P(12, 28).x, P(12, 28).y, edgeApex.x, edgeApex.y);
-      ctx.quadraticCurveTo(P(-10, 31).x, P(-10, 31).y, hornBeard.x, hornBeard.y);
-      ctx.quadraticCurveTo(P(-5, 12).x, P(-5, 12).y, eyeBottom.x, eyeBottom.y);
+      ctx.quadraticCurveTo(P(12, 30).x, P(12, 30).y, edgeApex.x, edgeApex.y);
+      ctx.quadraticCurveTo(P(-11, 34).x, P(-11, 34).y, hornBeard.x, hornBeard.y);
+      ctx.quadraticCurveTo(P(-4, 10).x, P(-4, 10).y, eyeBottom.x, eyeBottom.y);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = "#fff6e2";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(hornTop.x, hornTop.y);
-      ctx.quadraticCurveTo(P(12, 28).x, P(12, 28).y, edgeApex.x, edgeApex.y);
-      ctx.quadraticCurveTo(P(-10, 31).x, P(-10, 31).y, hornBeard.x, hornBeard.y);
+      ctx.quadraticCurveTo(P(12, 30).x, P(12, 30).y, edgeApex.x, edgeApex.y);
+      ctx.quadraticCurveTo(P(-11, 34).x, P(-11, 34).y, hornBeard.x, hornBeard.y);
       ctx.stroke();
     }
   }
