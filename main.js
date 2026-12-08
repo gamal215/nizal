@@ -600,11 +600,26 @@
     ctx.fill();
     ctx.restore();
   }
-  function paintBackdrop() {
+  function paintBackdrop(top = 0, bot = 0) {
     const c = document.createElement("canvas");
     c.width = W;
-    c.height = H;
+    c.height = H + top + bot;
     const x = c.getContext("2d");
+    if (top > 0) {
+      const up = x.createLinearGradient(0, 0, 0, top);
+      up.addColorStop(0, "#100a1a");
+      up.addColorStop(0.55, "#1b1229");
+      up.addColorStop(1, "#241a33");
+      x.fillStyle = up;
+      x.fillRect(0, 0, W, top);
+      const haze2 = x.createRadialGradient(SUN.x, SUN.y, 60, SUN.x, SUN.y, 210 + top);
+      haze2.addColorStop(0, "rgba(255,150,90,0.16)");
+      haze2.addColorStop(1, "rgba(255,120,70,0)");
+      x.fillStyle = haze2;
+      x.fillRect(0, 0, W, top);
+    }
+    x.save();
+    x.translate(0, top);
     const sky = x.createLinearGradient(0, 0, 0, 330);
     sky.addColorStop(0, "#241a33");
     sky.addColorStop(0.3, "#4d2743");
@@ -670,10 +685,10 @@
       [572, 13, 292],
       [600, 8, 300]
     ];
-    for (const [cx, w, top] of city) {
+    for (const [cx, w, top2] of city) {
       x.lineTo(cx, 318);
-      x.lineTo(cx, top);
-      x.lineTo(cx + w, top);
+      x.lineTo(cx, top2);
+      x.lineTo(cx + w, top2);
       x.lineTo(cx + w, 318);
     }
     x.lineTo(W, 318);
@@ -773,6 +788,31 @@
     };
     cyp(-6, 250, 30);
     cyp(612, 232, 26);
+    if (bot > 0) {
+      const down = x.createLinearGradient(0, H, 0, H + bot);
+      down.addColorStop(0, "#241722");
+      down.addColorStop(0.55, "#180f18");
+      down.addColorStop(1, "#0d0810");
+      x.fillStyle = down;
+      x.fillRect(0, H, W, bot);
+      x.strokeStyle = "rgba(24,12,20,0.22)";
+      for (let i = -6; i <= 12; i++) {
+        x.lineWidth = 1.4;
+        x.beginPath();
+        x.moveTo(300 + i * 96, H);
+        x.lineTo(300 + i * 96 + i * 70 * (bot / 80), H + bot);
+        x.stroke();
+      }
+      const rows = Math.max(2, Math.round(bot / 26));
+      for (let i = 1; i <= rows; i++) {
+        const yy = H + Math.pow(i / (rows + 1), 0.8) * bot;
+        x.lineWidth = 1.2;
+        x.beginPath();
+        x.moveTo(0, yy);
+        x.lineTo(W, yy);
+        x.stroke();
+      }
+    }
     for (let i = 0; i < 34; i++) {
       const rx = Math.random() * W;
       const rt = Math.random();
@@ -823,6 +863,7 @@
       x.fillStyle = pat;
       x.fillRect(0, 0, W, H);
     }
+    x.restore();
     return c;
   }
   function drawBrazier(ctx, x, t, seed) {
@@ -926,6 +967,8 @@
     acc = 0;
     scale = 1;
     baseZoom = 1;
+    padTop = 0;
+    padBot = 0;
     running = true;
     player = mk(200, 1, false);
     enemy = mk(410, -1, true);
@@ -964,7 +1007,14 @@
       this.scale = clamp(Math.max(want, 1), 1, 1.25);
       this.baseZoom = clamp(W / Math.min(W, cssW * 1.06), 1, 1.62);
       this.canvas.width = Math.round(W * this.scale);
-      this.canvas.height = Math.round(H * this.scale);
+      const bandPx = H * this.scale;
+      const cssH = this.canvas.clientHeight || H;
+      const fullPx = Math.round(cssH * dpr);
+      this.canvas.height = Math.max(Math.round(bandPx), fullPx);
+      const extra = (this.canvas.height - bandPx) / this.scale;
+      this.padTop = extra * 0.42;
+      this.padBot = extra - this.padTop;
+      this.bg = paintBackdrop(this.padTop, this.padBot);
       this.render();
     }
     start() {
@@ -1484,8 +1534,8 @@
     render() {
       const ctx = this.ctx;
       const sc = this.scale;
-      ctx.setTransform(sc, 0, 0, sc, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      ctx.setTransform(sc, 0, 0, sc, 0, this.padTop * sc);
+      ctx.clearRect(0, -this.padTop, W, H + this.padTop + this.padBot);
       const mid = (this.player.x + this.enemy.x) / 2;
       const zoom = this.baseZoom * (1 + this.punch);
       const sx = this.shake > 0.2 ? rnd(-this.shake, this.shake) : 0;
@@ -1496,7 +1546,7 @@
       ctx.translate(W / 2 + sx, H / 2 + sy);
       ctx.scale(zoom, zoom);
       ctx.translate(-clamp(mid, halfW, W - halfW), -(H - halfH));
-      ctx.drawImage(this.bg, 0, 0);
+      ctx.drawImage(this.bg, 0, -this.padTop);
       this.drawBanner(ctx);
       drawBrazier(ctx, 108, this.t, 0.4);
       drawBrazier(ctx, 492, this.t, 2.3);
