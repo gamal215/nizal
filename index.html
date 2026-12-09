@@ -37,7 +37,7 @@ body[data-look="3"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50
 
 <script>
 (function () {
-  var NAMES = ["مرسومة", "غروب ذهبي", "ضحى صافي", "ليل قمري"];
+  var NAMES = ["مرسومة", "غروب ذهبي", "ضحى صافي", "ليل قمري", "ملصق"];
   var cur = 4;
   try { var v = parseInt(localStorage.getItem('look-grade') || '0', 10); if (v >= 0 && v < NAMES.length) cur = v; } catch (e) { }
   var tint = document.createElement('div'); tint.className = 'look-tint'; document.body.appendChild(tint);
