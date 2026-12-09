@@ -341,3 +341,12 @@ body {
     min-width: 118px;
   }
 }
+
+/* Small phones (360-400px): keep all four action keys on screen. */
+@media (max-width: 400px) {
+  .nz-pad { gap: 6px; }
+  .nz-group { gap: 6px; }
+  .nz-key { min-width: 46px; min-height: 54px; padding: 0 8px; font-size: 15px; }
+  .nz-move { font-size: 18px; }
+  .nz-attack { min-width: 84px; min-height: 60px; font-size: 17px; }
+}
