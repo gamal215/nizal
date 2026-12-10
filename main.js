@@ -219,7 +219,8 @@
     weapon: "saber",
     hood: true,
     cape: true,
-    scarf: true
+    scarf: true,
+    slashEdge: true
   };
   var ENEMY_LOOK = {
     body: "#241a1f",
@@ -1098,6 +1099,7 @@
     flash: 0,
     parryWin: 0,
     trail: [],
+    arc: null,
     walkPhase: 0,
     breathe: Math.random() * 6,
     isEnemy,
@@ -1380,10 +1382,27 @@
       if (f.st === "swing" && f.hit) {
         const pose = this.poseOf(f);
         const tip = weaponTip(pose, f.look);
-        f.trail.push({ t: { x: f.x + tip.x * f.face, y: GROUND + tip.y }, b: { x: f.x + pose.handF.x * f.face, y: GROUND + pose.handF.y } });
+        f.trail.push({ t: { x: tip.x, y: tip.y }, b: { x: pose.handF.x, y: pose.handF.y } });
         if (f.trail.length > 8) f.trail.shift();
-      } else if (f.trail.length) {
-        f.trail.shift();
+        const px = pose.chest.x, py = pose.chest.y - 6;
+        const ang = Math.atan2(tip.y - py, tip.x - px);
+        const rad = Math.hypot(tip.x - px, tip.y - py);
+        if (!f.arc) {
+          f.arc = { a0: ang, a1: ang, r0: rad, r1: rad, px, py, age: 0, dur: 260 };
+        } else {
+          let d = ang - f.arc.a1;
+          while (d > Math.PI) d -= Math.PI * 2;
+          while (d < -Math.PI) d += Math.PI * 2;
+          f.arc.a1 += d;
+          f.arc.r1 = rad;
+          f.arc.age = 0;
+        }
+      } else {
+        if (f.trail.length) f.trail.shift();
+        if (f.arc) {
+          f.arc.age += dt;
+          if (f.arc.age > f.arc.dur) f.arc = null;
+        }
       }
       f.x = clamp(f.x, 56, W - 56);
       if (f.st === "walk" && Math.abs(f.vx) > 60) {
@@ -1822,6 +1841,7 @@
       drawFighter(ctx, pose, OUTLINE_LOOK(f.look), 1, 1);
       ctx.restore();
       drawFighter(ctx, pose, f.look, 1, 1);
+      if (f.look.slashEdge) this.drawSlash(ctx, f);
       if (f.flash > 0) {
         ctx.globalAlpha = Math.min(0.9, f.flash / 110);
         drawFighter(ctx, pose, FLASH_LOOK(f.look), 1, 1);
@@ -1843,22 +1863,99 @@
     drawTrail(ctx, f) {
       const tr = f.trail;
       if (tr.length < 4) return;
-      const inner = tr.map((pt) => ({
-        x: pt.b.x + (pt.t.x - pt.b.x) * 0.52,
-        y: pt.b.y + (pt.t.y - pt.b.y) * 0.52
-      }));
+      const n = tr.length;
+      const edge = !!f.look.slashEdge;
+      const inner = tr.map((pt, i) => {
+        const t = n > 1 ? i / (n - 1) : 1;
+        const k = edge ? 1 - 0.55 * Math.pow(Math.sin(Math.PI * t), 0.7) : 0.52;
+        return {
+          x: pt.b.x + (pt.t.x - pt.b.x) * k,
+          y: pt.b.y + (pt.t.y - pt.b.y) * k
+        };
+      });
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(tr[0].t.x, tr[0].t.y);
-      for (let i = 1; i < tr.length; i++) ctx.lineTo(tr[i].t.x, tr[i].t.y);
+      for (let i = 1; i < n; i++) ctx.lineTo(tr[i].t.x, tr[i].t.y);
       for (let i = inner.length - 1; i >= 0; i--) ctx.lineTo(inner[i].x, inner[i].y);
       ctx.closePath();
-      const g = ctx.createLinearGradient(tr[0].b.x, tr[0].b.y, tr[tr.length - 1].t.x, tr[tr.length - 1].t.y);
-      g.addColorStop(0, "rgba(255,236,200,0.02)");
-      g.addColorStop(0.55, "rgba(255,240,210,0.13)");
-      g.addColorStop(1, "rgba(255,252,240,0.34)");
+      const g = ctx.createLinearGradient(tr[0].b.x, tr[0].b.y, tr[n - 1].t.x, tr[n - 1].t.y);
+      g.addColorStop(0, edge ? "rgba(255,236,200,0.03)" : "rgba(255,236,200,0.02)");
+      g.addColorStop(0.55, edge ? "rgba(255,244,214,0.17)" : "rgba(255,240,210,0.13)");
+      g.addColorStop(1, edge ? "rgba(255,253,244,0.42)" : "rgba(255,252,240,0.34)");
       ctx.fillStyle = g;
       ctx.fill();
+      if (edge) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let pass = 0; pass < 2; pass++) {
+          const sg = ctx.createLinearGradient(tr[0].t.x, tr[0].t.y, tr[n - 1].t.x, tr[n - 1].t.y);
+          sg.addColorStop(0, "rgba(255,214,120,0)");
+          sg.addColorStop(0.45, pass === 0 ? "rgba(255,214,120,0.30)" : "rgba(255,250,232,0.55)");
+          sg.addColorStop(1, pass === 0 ? "rgba(255,232,164,0.55)" : "rgba(255,255,250,0.96)");
+          ctx.beginPath();
+          ctx.moveTo(tr[0].t.x, tr[0].t.y);
+          for (let i = 1; i < n; i++) ctx.lineTo(tr[i].t.x, tr[i].t.y);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = pass === 0 ? 6.5 : 2.1;
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.restore();
+    }
+    drawSlash(ctx, f) {
+      const a = f.arc;
+      if (!a) return;
+      let span = a.a1 - a.a0;
+      if (Math.abs(span) < 0.3) return;
+      const cap = 1.5;
+      if (Math.abs(span) > cap) {
+        const keep = a.a1;
+        a.a0 = keep - Math.sign(span) * cap;
+        span = a.a1 - a.a0;
+      }
+      const fade = a.age > 0 ? Math.max(0, 1 - a.age / a.dur) : 1;
+      if (fade <= 0) return;
+      const N = 18;
+      const outer = [], innerP = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        const ang = a.a0 + span * t;
+        const r = a.r0 + (a.r1 - a.r0) * t;
+        const w = 0.3 * Math.pow(Math.sin(Math.PI * t), 0.6);
+        outer.push([a.px + Math.cos(ang) * r, a.py + Math.sin(ang) * r]);
+        innerP.push([a.px + Math.cos(ang) * r * (1 - w), a.py + Math.sin(ang) * r * (1 - w)]);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(outer[0][0], outer[0][1]);
+      for (let i = 1; i <= N; i++) ctx.lineTo(outer[i][0], outer[i][1]);
+      for (let i = N; i >= 0; i--) ctx.lineTo(innerP[i][0], innerP[i][1]);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(outer[0][0], outer[0][1], outer[N][0], outer[N][1]);
+      g.addColorStop(0, `rgba(255,238,196,${0.04 * fade})`);
+      g.addColorStop(0.5, `rgba(255,244,214,${0.12 * fade})`);
+      g.addColorStop(1, `rgba(255,253,242,${0.30 * fade})`);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (let pass = 0; pass < 2; pass++) {
+        const sg = ctx.createLinearGradient(outer[0][0], outer[0][1], outer[N][0], outer[N][1]);
+        sg.addColorStop(0, "rgba(255,214,120,0)");
+        sg.addColorStop(0.4, pass === 0 ? `rgba(255,214,120,${0.28 * fade})` : `rgba(255,250,232,${0.55 * fade})`);
+        sg.addColorStop(1, pass === 0 ? `rgba(255,232,164,${0.5 * fade})` : `rgba(255,255,250,${0.95 * fade})`);
+        ctx.beginPath();
+        ctx.moveTo(outer[0][0], outer[0][1]);
+        for (let i = 1; i <= N; i++) ctx.lineTo(outer[i][0], outer[i][1]);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = pass === 0 ? 5.5 : 2.2;
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     }
     drawParticles(ctx) {
