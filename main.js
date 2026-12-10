@@ -212,7 +212,7 @@
     body: "#1b1524",
     bodyDark: "#120d19",
     bodyLight: "#3b2c42",
-    rim: "#ffcf95",
+    rim: "#ffe08a",
     accent: "#8e2f3a",
     eye: "#ffd27a",
     bulk: 1,
@@ -597,6 +597,28 @@
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, w, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlayerRing(ctx, x, y, t) {
+    const pulse = 0.62 + Math.sin(t * 0.004) * 0.14;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 0.3);
+    ctx.beginPath();
+    ctx.arc(0, 0, 29, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(38,16,14,0.40)";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 29, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,220,132,${pulse})`;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,206,110,0.10)";
     ctx.fill();
     ctx.restore();
   }
@@ -1652,6 +1674,7 @@
       ctx.globalAlpha = 1;
       drawShadow(ctx, this.player.x, GROUND + 2, 34, 1);
       drawShadow(ctx, this.enemy.x, GROUND + 2, 40, 1);
+      drawPlayerRing(ctx, this.player.x, GROUND + 2, this.t);
       const enemyFirst = this.player.st === "swing" || this.player.st === "windup";
       if (enemyFirst) {
         this.drawF(this.enemy, ctx);
