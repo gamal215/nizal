@@ -676,15 +676,13 @@
     }
     x.save();
     x.translate(0, top);
-    const sky = x.createLinearGradient(0, 0, 0, 330);
-    sky.addColorStop(0, "#241a33");
-    sky.addColorStop(0.3, "#4d2743");
-    sky.addColorStop(0.55, "#8f3d3f");
-    sky.addColorStop(0.76, "#d2703a");
-    sky.addColorStop(0.9, "#f2a95a");
-    sky.addColorStop(1, "#ffd39a");
-    x.fillStyle = sky;
-    x.fillRect(0, 0, W, 330);
+    const bands = ["#241a33", "#3a2140", "#5a2c44", "#8a3c40", "#b8523c", "#d9703a", "#f09a52", "#ffc98c"];
+    const bandY = [0, 40, 86, 132, 178, 222, 262, 300];
+    for (let i = 0; i < bands.length; i++) {
+      const y0 = bandY[i], y1 = i + 1 < bands.length ? bandY[i + 1] : 330;
+      x.fillStyle = bands[i];
+      x.fillRect(0, y0, W, y1 - y0);
+    }
     const glow = x.createRadialGradient(SUN.x, SUN.y, 2, SUN.x, SUN.y, 210);
     glow.addColorStop(0, "rgba(255,238,190,0.95)");
     glow.addColorStop(0.12, "rgba(255,206,130,0.55)");
@@ -1636,6 +1634,42 @@
         ctx.fillStyle = g;
         ctx.fillRect(this.flashSpot.x - 160, this.flashSpot.y - 160, 320, 320);
       }
+      ctx.restore();
+      this.drawPosterOverlay(ctx);
+    }
+    drawPosterOverlay(ctx) {
+      if (!this.grainPat) {
+        const t = document.createElement("canvas");
+        t.width = 128;
+        t.height = 128;
+        const gx = t.getContext("2d");
+        const img = gx.createImageData(128, 128);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = 128 + (Math.random() - 0.5) * 150;
+          img.data[i] = v;
+          img.data[i + 1] = v;
+          img.data[i + 2] = v;
+          img.data[i + 3] = 255;
+        }
+        gx.putImageData(img, 0, 0);
+        this.grainPat = ctx.createPattern(t, "repeat");
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.055;
+      ctx.globalCompositeOperation = "overlay";
+      ctx.fillStyle = this.grainPat;
+      ctx.fillRect(0, -this.padTop, W, H + this.padTop + this.padBot);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      if (!this.vigGrad) {
+        const v = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.22, W / 2, H * 0.52, H * 0.86);
+        v.addColorStop(0, "rgba(24,12,22,0)");
+        v.addColorStop(0.62, "rgba(24,12,22,0.10)");
+        v.addColorStop(1, "rgba(20,9,20,0.42)");
+        this.vigGrad = v;
+      }
+      ctx.fillStyle = this.vigGrad;
+      ctx.fillRect(0, -this.padTop, W, H + this.padTop + this.padBot);
       ctx.restore();
     }
     drawBanner(ctx) {
