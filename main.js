@@ -600,6 +600,62 @@
     ctx.fill();
     ctx.restore();
   }
+
+  // --- foreground silhouette + embers: depth layer, Brushland-style ---
+  function drawEmbers(ctx, t) {
+    for (let i = 0; i < 22; i++) {
+      const ph = (t * 0.00028 + i * 0.137) % 1;
+      const side = i % 2 === 0 ? 108 : 492;
+      const x = side + Math.sin(i * 2.7 + t * 0.0012) * (6 + ph * 16);
+      const y = GROUND - 10 - ph * 118;
+      const a = (1 - ph) * (0.55 + Math.sin(i * 1.7) * 0.2);
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.fillStyle = i % 3 === 0 ? "#ffe6b0" : "#ff9a4a";
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1 + (1 - ph) * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawForeground(ctx, camX, t) {
+    const par = (camX - W / 2) * 0.1;
+    ctx.save();
+    ctx.translate(par, 0);
+    ctx.fillStyle = "#120b15";
+    ctx.beginPath();
+    ctx.moveTo(-60, H + 60);
+    ctx.lineTo(-60, 392);
+    let x = -60, k = 0;
+    while (x < W + 60) {
+      const h = 6 + Math.abs(Math.sin(k * 2.3) * 14 + Math.sin(k * 0.7) * 9);
+      x += 26 + (k % 3) * 6;
+      ctx.lineTo(x - 13, 392 - h);
+      ctx.lineTo(x, 392);
+      k++;
+    }
+    ctx.lineTo(W + 60, 392);
+    ctx.lineTo(W + 60, H + 60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = "rgba(255,150,80,0.8)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#120b15";
+    ctx.fillRect(-46, 306, 15, 92);
+    ctx.fillRect(586, 318, 13, 80);
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = "rgba(255,170,96,0.5)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-31, 306); ctx.lineTo(-31, 392);
+    ctx.moveTo(599, 318); ctx.lineTo(599, 392);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
   function paintBackdrop(top = 0, bot = 0) {
     const c = document.createElement("canvas");
     c.width = W;
@@ -1569,6 +1625,8 @@
         this.drawF(this.enemy, ctx);
       }
       this.drawParticles(ctx);
+      drawEmbers(ctx, this.t);
+      drawForeground(ctx, mid, this.t);
       if (this.flashT > 0 && this.flashSpot) {
         const a = this.flashT / 90;
         const g = ctx.createRadialGradient(this.flashSpot.x, this.flashSpot.y, 2, this.flashSpot.x, this.flashSpot.y, 150);
