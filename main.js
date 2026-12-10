@@ -1910,7 +1910,7 @@
       if (!a) return;
       let span = a.a1 - a.a0;
       if (Math.abs(span) < 0.3) return;
-      const cap = 1.5;
+      const cap = 1.25;
       if (Math.abs(span) > cap) {
         const keep = a.a1;
         a.a0 = keep - Math.sign(span) * cap;
@@ -1924,7 +1924,7 @@
         const t = i / N;
         const ang = a.a0 + span * t;
         const r = a.r0 + (a.r1 - a.r0) * t;
-        const w = 0.3 * Math.pow(Math.sin(Math.PI * t), 0.6);
+        const w = 0.42 * Math.pow(Math.sin(Math.PI * t), 0.6);
         outer.push([a.px + Math.cos(ang) * r, a.py + Math.sin(ang) * r]);
         innerP.push([a.px + Math.cos(ang) * r * (1 - w), a.py + Math.sin(ang) * r * (1 - w)]);
       }
@@ -1935,9 +1935,9 @@
       for (let i = N; i >= 0; i--) ctx.lineTo(innerP[i][0], innerP[i][1]);
       ctx.closePath();
       const g = ctx.createLinearGradient(outer[0][0], outer[0][1], outer[N][0], outer[N][1]);
-      g.addColorStop(0, `rgba(255,238,196,${0.04 * fade})`);
-      g.addColorStop(0.5, `rgba(255,244,214,${0.12 * fade})`);
-      g.addColorStop(1, `rgba(255,253,242,${0.30 * fade})`);
+      g.addColorStop(0, `rgba(255,238,196,${0.05 * fade})`);
+      g.addColorStop(0.5, `rgba(255,246,220,${0.17 * fade})`);
+      g.addColorStop(1, `rgba(255,253,244,${0.45 * fade})`);
       ctx.fillStyle = g;
       ctx.fill();
       ctx.globalCompositeOperation = "lighter";
@@ -1952,7 +1952,7 @@
         ctx.moveTo(outer[0][0], outer[0][1]);
         for (let i = 1; i <= N; i++) ctx.lineTo(outer[i][0], outer[i][1]);
         ctx.strokeStyle = sg;
-        ctx.lineWidth = pass === 0 ? 5.5 : 2.2;
+        ctx.lineWidth = pass === 0 ? 7 : 3;
         ctx.stroke();
       }
       ctx.globalCompositeOperation = "source-over";
