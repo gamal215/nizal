@@ -984,6 +984,15 @@
     accent: "#ffffff",
     eye: "#ffffff"
   });
+  var OUTLINE_LOOK = (l) => ({
+    ...l,
+    body: "#1b1018",
+    bodyDark: "#1b1018",
+    bodyLight: "#1b1018",
+    rim: "#1b1018",
+    accent: "#1b1018",
+    eye: "#1b1018"
+  });
   var mk = (x, face, isEnemy) => ({
     x,
     vx: 0,
@@ -1715,6 +1724,11 @@
       ctx.scale(f.face, 1);
       if (f.look.cape) drawCape(ctx, pose, f.look, f.breathe + f.x * 0.01, f.vx * f.face, 1);
       this.drawTrail(ctx, f);
+      ctx.save();
+      ctx.scale(1.05, 1.045);
+      ctx.translate(0, -0.6);
+      drawFighter(ctx, pose, OUTLINE_LOOK(f.look), 1, 1);
+      ctx.restore();
       drawFighter(ctx, pose, f.look, 1, 1);
       if (f.flash > 0) {
         ctx.globalAlpha = Math.min(0.9, f.flash / 110);
