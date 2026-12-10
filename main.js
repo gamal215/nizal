@@ -218,7 +218,8 @@
     bulk: 1,
     weapon: "saber",
     hood: true,
-    cape: true
+    cape: true,
+    scarf: true
   };
   var ENEMY_LOOK = {
     body: "#241a1f",
@@ -599,6 +600,44 @@
     ctx.arc(x, y, w, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+  }
+
+  function drawScarf(ctx, f, t) {
+    const sp = Math.min(1, Math.abs(f.vx) / 165);
+    const len = 48 + sp * 30;
+    const N = 7;
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      pts.push({
+        x: -2 - u * len,
+        y: -92 + Math.sin(t * 0.005 - u * 2.6) * (4 + u * 8) * (0.6 + sp) - u * u * 6
+      });
+    }
+    const wid = (u) => 9.5 * (1 - u) + 2;
+    const top = [], bot = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, p = pts[i];
+      const q = pts[Math.min(N, i + 1)], r = pts[Math.max(0, i - 1)];
+      const dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1;
+      const nx = -dy / d, ny = dx / d, w = wid(u) / 2;
+      top.push([p.x + nx * w, p.y + ny * w]);
+      bot.push([p.x - nx * w, p.y - ny * w]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(top[0][0], top[0][1]);
+    for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]);
+    for (let i = N; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(26,12,16,0.85)";
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    const g = ctx.createLinearGradient(0, -90, -len, -58);
+    g.addColorStop(0, "#ffe0a0");
+    g.addColorStop(0.5, "#e8a94e");
+    g.addColorStop(1, "#b8503a");
+    ctx.fillStyle = g;
+    ctx.fill();
   }
 
   function drawPlayerRing(ctx, x, y, t) {
@@ -1775,6 +1814,7 @@
       ctx.translate(f.x, GROUND);
       ctx.scale(f.face, 1);
       if (f.look.cape) drawCape(ctx, pose, f.look, f.breathe + f.x * 0.01, f.vx * f.face, 1);
+      if (f.look.scarf) drawScarf(ctx, f, this.t);
       this.drawTrail(ctx, f);
       ctx.save();
       ctx.scale(1.05, 1.045);
