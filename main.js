@@ -602,6 +602,34 @@
   }
 
   // --- foreground silhouette + embers: depth layer, Brushland-style ---
+  function drawCrowd(ctx, t) {
+    ctx.save();
+    for (let i = 0; i < 54; i++) {
+      const x = 18 + i * 10.6 + Math.sin(i * 1.7) * 3;
+      const bob = Math.sin(t * 0.0016 + i * 0.9) * 1.6;
+      const hgt = 17 + ((i * 7) % 5) * 1.8;
+      const y = GROUND - 4 + bob;
+      ctx.fillStyle = i % 3 === 0 ? "#2b1a26" : "#241521";
+      ctx.beginPath();
+      ctx.moveTo(x - 4.6, y);
+      ctx.quadraticCurveTo(x - 4.2, y - hgt * 0.62, x, y - hgt * 0.66);
+      ctx.quadraticCurveTo(x + 4.2, y - hgt * 0.62, x + 4.6, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + Math.sin(i * 2.1) * 0.7, y - hgt * 0.8, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      if (i % 6 === 0) {
+        ctx.strokeStyle = "rgba(255,168,104,0.34)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x - 4.2, y - hgt * 0.5);
+        ctx.quadraticCurveTo(x, y - hgt * 0.72, x + 4.2, y - hgt * 0.5);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   function drawEmbers(ctx, t) {
     for (let i = 0; i < 22; i++) {
       const ph = (t * 0.00028 + i * 0.137) % 1;
@@ -1611,6 +1639,7 @@
       ctx.translate(-clamp(mid, halfW, W - halfW), -(H - halfH));
       ctx.drawImage(this.bg, 0, -this.padTop);
       this.drawBanner(ctx);
+      drawCrowd(ctx, this.t);
       drawBrazier(ctx, 108, this.t, 0.4);
       drawBrazier(ctx, 492, this.t, 2.3);
       for (const m of this.motes) {
