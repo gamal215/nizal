@@ -1482,6 +1482,9 @@
     comboT = 0;
     comboCount = 0;
     hurtStreak = 0;
+    dprCap = 2;
+    perfFrames = 0;
+    perfChecked = false;
     constructor(canvas2, onHud, sfx2, onFx) {
       this.canvas = canvas2;
       this.ctx = canvas2.getContext("2d", { alpha: false });
@@ -1496,7 +1499,7 @@
     resize() {
       const cssW = Math.max(260, Math.round(window.innerWidth || 390));
       const cssH = Math.max(360, Math.round(window.innerHeight || 844));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, this.dprCap);
       this.dpr = dpr;
       this.cssW = cssW;
       this.cssH = cssH;
@@ -1638,6 +1641,14 @@
       const raw = Math.min(64, ts - this.last);
       this.last = ts;
       this.frameAvg = this.frameAvg * 0.94 + raw * 0.06;
+      if (!this.perfChecked && this.frameAvg > 21 && this.dprCap > 1.3) {
+        this.perfFrames += 1;
+        if (this.perfFrames > 90) {
+          this.perfChecked = true;
+          this.dprCap = 1.5;
+          this.resize();
+        }
+      }
       this.acc += raw * this.timeScale;
       let guard = 0;
       while (this.acc >= 16.6667 && guard < 5) {
