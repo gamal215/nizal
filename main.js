@@ -1641,13 +1641,15 @@
       const raw = Math.min(64, ts - this.last);
       this.last = ts;
       this.frameAvg = this.frameAvg * 0.94 + raw * 0.06;
-      if (!this.perfChecked && this.frameAvg > 21 && this.dprCap > 1.3) {
+      if (this.frameAvg > 21 && this.dprCap > 1.05) {
         this.perfFrames += 1;
         if (this.perfFrames > 90) {
-          this.perfChecked = true;
-          this.dprCap = 1.5;
+          this.perfFrames = 0;
+          this.dprCap = this.dprCap > 1.6 ? 1.5 : 1;
           this.resize();
         }
+      } else if (this.perfFrames > 0 && this.frameAvg < 19) {
+        this.perfFrames = Math.max(0, this.perfFrames - 1);
       }
       this.acc += raw * this.timeScale;
       let guard = 0;
