@@ -1416,6 +1416,7 @@
   var FOES = [
     {
       id: "axe",
+      hint: "\u0627\u0644\u062C\u0627\u064A \u0623\u0633\u0631\u0639 \u0648\u0623\u062E\u0641\u0651\u060C \u0648\u0628\u064A\u0644\u0639\u0628 \u0639\u0644\u0649 \u0625\u0646\u0643 \u062A\u0633\u062A\u0639\u062C\u0644.",
       name: "\u062D\u0627\u0645\u0644 \u0627\u0644\u0641\u0623\u0633",
       hp: 150,
       look: ENEMY_LOOK,
@@ -1429,6 +1430,7 @@
     },
     {
       id: "twin",
+      hint: "\u0627\u0644\u062C\u0627\u064A \u062A\u0642\u064A\u0644 \u0648\u0628\u064A\u062D\u0645\u064A \u0646\u0641\u0633\u0647. \u0627\u0644\u0636\u0631\u0628 \u0639\u0644\u0649 \u0635\u062F\u0647 \u0645\u0634 \u0628\u064A\u0646\u0641\u0639\u060C \u0644\u0627\u0632\u0645 \u0635\u062F.",
       name: "\u0627\u0644\u062A\u0648\u0623\u0645",
       hp: 118,
       look: TWIN_LOOK,
@@ -1450,9 +1452,9 @@
         light: { w: 430, a: 96, r: 380, dmg: 12, kb: 112, hs: 96 },
         heavy: { w: 700, a: 120, r: 660, dmg: 23, kb: 220, hs: 158, armor: true },
         jab: { w: 210, a: 80, r: 340, dmg: 8, kb: 92, hs: 80 },
-        punish: { w: 300, a: 90, r: 430, dmg: 21, kb: 205, hs: 155 }
+        punish: { w: 260, a: 90, r: 430, dmg: 23, kb: 205, hs: 155, armor: true }
       },
-      ai: { want: 112, walk: 0.5, cool: [620, 980], block: 0.7, guard: 340, heavy: 0.42, wakeUp: false, chain: 0, retreat: 0, punish: true, counter: 0.6 }
+      ai: { want: 112, walk: 0.5, cool: [620, 980], block: 0, guard: 340, heavy: 0.42, wakeUp: false, chain: 0, retreat: 0, punish: true, counter: 0.6, set: true, setDur: 780, setCool: 1900, superArmor: true }
     }
   ];
   var FLASH_LOOK = (l) => ({
@@ -1509,6 +1511,7 @@
     aiCool: 1100,
     aiHold: 0,
     guardCool: 0,
+    setCool: 0,
     aiMode: 0,
     hurtT: 0,
     stunStack: 0,
@@ -1906,7 +1909,10 @@
           if (f.stT >= f.stDur) f.st = "idle";
           break;
         case "block":
-          if (f.stDur > 0 && f.stT >= f.stDur) f.st = "idle";
+          if (f.stDur > 0 && f.stT >= f.stDur) {
+            f.st = "idle";
+            f.set = false;
+          }
           break;
         case "dodge":
           if (f.stT >= f.stDur) {
@@ -1951,7 +1957,7 @@
           this.dust(f.x - f.face * 10 * S, GROUND - 2, 2, 0.5);
         }
       }
-      if (f.st === "idle" || f.st === "walk") {
+      if (f.st === "idle" || f.st === "walk" || (f.set && f.st === "block")) {
         const other = f.isEnemy ? this.player : this.enemy;
         f.face = other.x >= f.x ? 1 : -1;
       }
@@ -1961,23 +1967,36 @@
       const p = this.player;
       const A = this.foe.ai;
       if (e.st === "dead" || p.st === "dead") return;
-      if (e.st !== "idle" && e.st !== "walk") return;
-      const s = dt / 1e3;
-      const dist = Math.abs(p.x - e.x);
       e.aiCool -= dt;
       e.aiHold -= dt;
       e.guardCool -= dt;
+      e.setCool -= dt;
+      const inStance = !!(A.set && e.set && e.st === "block");
+      if (e.st !== "idle" && e.st !== "walk" && !inStance) return;
+      const s = dt / 1e3;
+      const dist = Math.abs(p.x - e.x);
       e.retreatT -= dt;
-      if (p.st === "windup" && p.stT < 50 && dist < REACH + 34 && e.guardCool <= 0) {
-        e.guardCool = A.guard;
+      if (A.set && e.st !== "block") {
+        e.st = "block";
+        e.stT = 0;
+        e.stDur = 0;
+        e.set = true;
+        e.vx *= 0.5;
+      }
+      const setStance = !!(A.set && e.set && e.st === "block");
+      if (!A.set && p.st === "windup" && p.stT < 50 && dist < REACH + 34 && e.guardCool <= 0) {
         if (Math.random() < A.block) {
           e.st = "block";
           e.stT = 0;
-          e.stDur = 360;
+          e.set = !!A.set;
+          e.stDur = A.set ? A.setDur : 360;
+          e.guardCool = A.set ? (A.setCool || 1100) : A.guard;
           e.vx *= 0.4;
           e.hit = null;
+          if (A.set) this.sfx.clang(0.45);
           return;
         }
+        e.guardCool = A.guard;
       }
       const want = A.want;
       let dir = 0;
@@ -1987,7 +2006,12 @@
         if (dist > want + 14) dir = Math.sign(p.x - e.x);
         else if (dist < want - 34) dir = -Math.sign(p.x - e.x) * 0.7;
       }
-      if (dir !== 0) {
+      if (setStance) {
+        const sp = WALK_SPEED * A.walk * 0.5;
+        const sd = Math.abs(dist - want) > 26 ? Math.sign(p.x - e.x) : 0;
+        e.vx += (sd * sp - e.vx) * Math.min(1, s * 6);
+        e.walkPhase += s * 3.2;
+      } else if (dir !== 0) {
         const sp = WALK_SPEED * A.walk;
         e.vx += (dir * sp - e.vx) * Math.min(1, s * 8);
         e.st = "walk";
@@ -2002,7 +2026,8 @@
       if (A.punish && whiff) e.aiCool = Math.min(e.aiCool, 0);
       const playerHelpless = p.st === "hit" && p.stT < 140;
       const wakeUp = A.wakeUp && e.stunStack >= 2 && inRange;
-      if (e.aiCool <= 0 && !playerHelpless && (inRange || punishRecover)) {
+      const stanceReady = !setStance || e.stT >= (A.setDur || 0);
+      if (e.aiCool <= 0 && stanceReady && !playerHelpless && (inRange || punishRecover)) {
         let mv;
         if (wakeUp) mv = this.foe.moves.jab;
         else if (A.punish && whiff && this.foe.moves.punish) mv = this.foe.moves.punish;
@@ -2010,6 +2035,7 @@
         else if (Math.random() < (p.st === "block" ? Math.min(0.62, A.heavy + 0.3) : A.heavy)) mv = this.foe.moves.heavy;
         else mv = this.foe.moves.light;
         e.chainLeft = Math.max(0, e.chainLeft - 1);
+        e.set = false;
         e.st = "windup";
         e.stT = 0;
         e.stDur = mv.w;
@@ -2052,10 +2078,12 @@
         return;
       }
       const guarding = def.st === "block" && (def.x - att.x) * def.face < 0;
-      const guardBreak = guarding && att.hit.dmg >= 15;
+      const setGuard = guarding && !!def.set;
+      const guardBreak = guarding && !setGuard && att.hit.dmg >= 15;
       const armored = !guarding && def.st === "windup" && def.hit && def.hit.armor && att.hit.dmg < 15;
-      const dmg = Math.round(att.hit.dmg * (guardBreak ? 0.4 : guarding ? 0.18 : 1));
-      def.hp = Math.max(0, def.hp - dmg);
+      const superArmor = !guarding && !armored && def.isEnemy && this.foe.ai.superArmor && !att.counter && att.hit.dmg < 15;
+      const dmg = Math.round(att.hit.dmg * (setGuard ? 0 : guardBreak ? 0.4 : guarding ? 0.18 : 1));
+      if (!setGuard) def.hp = Math.max(0, def.hp - dmg);
       def.flash = 55;
       this.flashSpot = contact;
       this.flashT = 74;
@@ -2072,6 +2100,27 @@
         this.sparks(contact, 10, "#ffe3b8");
         this.dust(contact.x, GROUND - 4, 4, 0.7);
         if (def.hp <= 0) this.kill(def);
+        this.pushHud();
+        return;
+      }
+      if (setGuard) {
+        // his set guard only opens to a parry: the hit rings off it and he answers
+        this.sfx.clang(1.45);
+        def.vx = att.face * att.hit.kb * 0.1;
+        this.sparks(contact, 15, "#ffe9b0");
+        this.dust(contact.x, GROUND - 4, 4, 0.6);
+        if (this.onFx) this.onFx("bounce");
+        if (def.isEnemy && this.foe.moves.punish && Math.abs(this.player.x - def.x) < REACH + 44) {
+          const pv = this.foe.moves.punish;
+          def.st = "windup";
+          def.stT = 0;
+          def.stDur = pv.w;
+          def.hit = pv;
+          def.hitDone = false;
+          def.set = false;
+          def.aiCool = rnd(this.foe.ai.cool[0], this.foe.ai.cool[1]);
+          this.sfx.tell(true);
+        }
         this.pushHud();
         return;
       }
@@ -2095,6 +2144,18 @@
           def.flash = 45;
           if (def.isEnemy) def.aiCool = Math.max(def.aiCool, 240);
         }
+      } else if (superArmor) {
+        this.sfx.hit(heavy);
+        def.vx += att.face * att.hit.kb * 0.22;
+        this.sparks(contact, heavy ? 26 : 14, "#ffd9a0");
+        this.dust(contact.x, GROUND - 4, 6, 0.8);
+        this.comboCount += 1;
+        this.run.best = Math.max(this.run.best, this.comboCount);
+        this.comboT = 1400;
+        this.hurtStreak = 0;
+        if (def.hp <= 0) this.kill(def);
+        this.pushHud();
+        return;
       } else {
         this.sfx.hit(heavy);
         def.st = "hit";
@@ -2154,6 +2215,12 @@
       att.trail.length = 0;
       def.hp = Math.min(def.hpMax, def.hp + 2);
       def.counterWin = 700;
+      if (att.isEnemy && (att.set || this.foe.ai.set)) {
+        // a parry is the only thing that breaks the warden's set guard
+        att.set = false;
+        att.stDur = 1400;
+        att.guardCool = 1900;
+      }
       this.sparks(contact, 30, "#fff6cf");
       this.particles.push({ x: contact.x, y: contact.y, vx: 0, vy: 0, life: 320, max: 320, size: 10, col: "#fff2c4", grav: 0, kind: "ring" });
       this.run.parry += 1;
@@ -2367,6 +2434,16 @@
       ctx.scale(S, S);
       drawPlayerRing(ctx, 0, 0, this.t);
       ctx.restore();
+      if (this.enemy.set && this.enemy.st === "block") {
+        const sg = ctx.createRadialGradient(this.enemy.x, GROUND - 90 * S, 6, this.enemy.x, GROUND - 90 * S, 94 * S);
+        sg.addColorStop(0, "rgba(255,214,120,0.24)");
+        sg.addColorStop(0.55, "rgba(255,170,70,0.10)");
+        sg.addColorStop(1, "rgba(255,150,60,0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(this.enemy.x, GROUND - 90 * S, 94 * S, 0, Math.PI * 2);
+        ctx.fill();
+      }
       const enemyFirst = this.player.st === "swing" || this.player.st === "windup";
       if (enemyFirst) {
         this.drawF(this.enemy, ctx);
@@ -2678,6 +2755,7 @@
         counter: this.player.counterWin > 0,
         foe: this.foe.name,
         round: this.foeIdx + 1,
+        nextHint: (FOES[this.foeIdx + 1] && FOES[this.foeIdx + 1].hint) || "",
         rounds: FOES.length,
         hp: this.player.hp,
         score: this.run.score,
@@ -2973,7 +3051,7 @@
   root.innerHTML = "";
   var page = el("div", "nz");
   var canvas = el("canvas", "nz-canvas");
-  canvas.setAttribute("aria-label", "\u0633\u0627\u062D\u0629 \u0627\u0644\u0642\u062A\u0627\u0644");
+  canvas.setAttribute("aria-label", "\u0633\u0627\u062D\u0629 \u0627\u0644\u0646\u0632\u0627\u0644");
   page.appendChild(canvas);
 
   var hud = el("div", "nz-top");
@@ -2993,8 +3071,8 @@
     bar.appendChild(track);
     return { bar, nm, fill, ghost, cmb };
   };
-  var meBar = mkBar("\u0623\u0646\u062A", "me");
-  var foeBar = mkBar("\u0627\u0644\u062E\u0635\u0645", "foe");
+  var meBar = mkBar("\u0627\u0646\u062A", "me");
+  var foeBar = mkBar("\u062E\u0635\u0645\u0643", "foe");
   var roundChip = el("div", "nz-round", "1/3");
   hud.append(meBar.bar, roundChip, foeBar.bar);
   page.appendChild(hud);
@@ -3021,8 +3099,8 @@
     b.setAttribute("aria-label", aria);
     return b;
   };
-  var left = btn("\u25C0", "nz-key nz-dir", "\u0627\u062A\u062D\u0631\u0643 \u0644\u0644\u064A\u0633\u0627\u0631");
-  var right = btn("\u25B6", "nz-key nz-dir", "\u0627\u062A\u062D\u0631\u0643 \u0644\u0644\u064A\u0645\u064A\u0646");
+  var left = btn("\u25C0", "nz-key nz-dir", "\u0627\u062A\u062D\u0631\u0643 \u0634\u0645\u0627\u0644");
+  var right = btn("\u25B6", "nz-key nz-dir", "\u0627\u062A\u062D\u0631\u0643 \u064A\u0645\u064A\u0646");
   var attack = btn("\u0636\u0631\u0628\u0629", "nz-key nz-attack", "\u0627\u0636\u0631\u0628");
   var parry = btn("\u0635\u062F", "nz-key nz-parry", "\u0635\u062F");
   var dodge = btn("\u062A\u0641\u0627\u062F\u064A", "nz-key nz-dodge", "\u062A\u0641\u0627\u062F\u064A");
@@ -3047,6 +3125,7 @@
     else if (kind === "parry") node.textContent = "\u0635\u062F\u0651 \u0645\u062B\u0627\u0644\u064A";
     else if (kind === "counter") node.textContent = "\u0636\u0631\u0628\u0629 \u0645\u0636\u0627\u062F\u0629";
     else if (kind === "combo") node.textContent = "\u00D7" + String(val);
+    else if (kind === "bounce") node.textContent = "\u0635\u062F\u0647 \u062D\u062F\u064A\u062F";
     else node.textContent = String(kind);
     fx.appendChild(node);
     const t = window.setTimeout(() => {
@@ -3088,10 +3167,10 @@
     overlay.dataset.on = phase === "fight" ? "0" : "1";
     pad.dataset.on = phase === "fight" ? "1" : "0";
     if (phase === "ready") {
-      overlay.appendChild(el("p", "nz-ov-kicker", "\u0645\u0628\u0627\u0631\u0632\u0629"));
+      overlay.appendChild(el("p", "nz-ov-kicker", "\u062A\u0644\u0627\u062A \u062C\u0648\u0644\u0627\u062A"));
       overlay.appendChild(el("h1", "nz-ov-title", "\u0646\u0632\u0627\u0644"));
-      overlay.appendChild(el("p", "nz-ov-text", "\u0633\u064A\u0641 \u0648\u0627\u062D\u062F\u060C \u062E\u0635\u0645 \u0648\u0627\u062D\u062F. \u0627\u0642\u062A\u0631\u0628\u060C \u0627\u0636\u0631\u0628 \u062B\u0644\u0627\u062B\u0627\u062A\u060C \u0648\u0627\u062A\u0641\u0627\u062F\u064A \u0648\u0642\u062A \u0645\u0627 \u064A\u0631\u0641\u0639 \u0641\u0623\u0633\u0647."));
-      const go = btn("\u0627\u0628\u062F\u0623", "nz-start", "\u0627\u0628\u062F\u0623 \u0627\u0644\u0646\u0632\u0627\u0644");
+      overlay.appendChild(el("p", "nz-ov-text", "\u0633\u064A\u0641 \u0641\u064A \u0625\u064A\u062F\u0643 \u0648\u062A\u0644\u0627\u062A \u062E\u0635\u0648\u0645 \u0648\u0631\u0627 \u0628\u0639\u0636. \u0642\u0631\u0651\u0628\u060C \u0627\u0636\u0631\u0628 \u062A\u0644\u0627\u062A\u0629 \u0648\u0631\u0627 \u0628\u0639\u0636\u060C \u0648\u0627\u062A\u0641\u0627\u062F\u0649 \u0644\u0645\u0627 \u064A\u0634\u064A\u0644 \u0633\u0644\u0627\u062D\u0647."));
+      const go = btn("\u064A\u0644\u0627 \u0628\u064A\u0646\u0627", "nz-start", "\u064A\u0644\u0627 \u0628\u064A\u0646\u0627 \u0627\u0644\u0646\u0632\u0627\u0644");
       go.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         sfx.ensure();
@@ -3101,9 +3180,9 @@
       overlay.appendChild(el("p", "nz-mark", "\u00A9 \u062C\u0645\u0627\u0644 \u0623\u064A\u0645\u0646"));
     } else if (phase === "won") {
       const st = lastHud || {};
-      overlay.appendChild(el("p", "nz-ov-kicker", `\u0627\u0644\u062C\u0648\u0644\u0629 ${st.round || 1} \u062E\u0644\u0635\u062A`));
+      overlay.appendChild(el("p", "nz-ov-kicker", `\u062E\u0644\u0635\u062A \u0627\u0644\u062C\u0648\u0644\u0629 ${st.round || 1}`));
       overlay.appendChild(el("h2", "nz-ov-title", "\u0643\u0645\u0651\u0644"));
-      overlay.appendChild(el("p", "nz-ov-text", `\u062F\u0645\u0643 ${Math.round(st.hp || 0)}. \u0627\u0644\u062C\u0627\u064A \u0623\u0633\u0631\u0639 \u0648\u0623\u0642\u0644 \u0635\u0628\u0631\u0627\u064B \u0645\u0646 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647.`));
+      overlay.appendChild(el("p", "nz-ov-text", `\u062F\u0645\u0643 ${Math.round(st.hp || 0)}. ${st.nextHint || ""}`));
       overlay.appendChild(scoreBlock(st));
       const go = btn("\u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062C\u0627\u064A\u0629", "nz-start", "\u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062C\u0627\u064A\u0629");
       go.addEventListener("pointerdown", (e) => {
@@ -3115,9 +3194,9 @@
       overlay.appendChild(el("p", "nz-mark", "\u00A9 \u062C\u0645\u0627\u0644 \u0623\u064A\u0645\u0646"));
     } else if (phase === "done" || phase === "lose") {
       const st = lastHud || {};
-      overlay.appendChild(el("p", "nz-ov-kicker", phase === "done" ? "\u062E\u0644\u0635\u062A \u0627\u0644\u0646\u0632\u0627\u0644\u0627\u062A" : "\u062E\u0633\u0631\u062A"));
-      overlay.appendChild(el("h2", "nz-ov-title", phase === "done" ? "\u0627\u0646\u062A\u0635\u0627\u0631 \u0643\u0627\u0645\u0644" : "\u0627\u0644\u062D\u0644\u0628\u0629 \u0645\u0627\u062A\u062A\u0647\u0632\u0651\u0634"));
-      overlay.appendChild(el("p", "nz-ov-text", phase === "done" ? "\u062B\u0644\u0627\u062B \u0645\u0628\u0627\u0631\u0632\u0627\u062A\u060C \u0648\u062F\u0645 \u0648\u0627\u062D\u062F. \u062C\u0631\u0651\u0628 \u062A\u062E\u0644\u0635 \u0628\u062F\u0645 \u0623\u0643\u062A\u0631." : "\u0642\u0641\u0644\u062A \u0641\u064A \u0627\u0644\u062C\u0648\u0644\u0629 " + String(st.round || 1) + ". \u0627\u0644\u0635\u062F \u0648\u0627\u0644\u062A\u0641\u0627\u062F\u064A \u0627\u0644\u0645\u062B\u0627\u0644\u064A \u0647\u0645\u0627 \u0627\u0644\u0644\u064A \u0628\u064A\u062E\u0644\u0651\u0648\u0643 \u062A\u0639\u062F\u0651\u064A."));
+      overlay.appendChild(el("p", "nz-ov-kicker", phase === "done" ? "\u062E\u0644\u0635\u062A \u0627\u0644\u062A\u0644\u0627\u062A\u0629" : "\u062E\u0633\u0631\u062A"));
+      overlay.appendChild(el("h2", "nz-ov-title", phase === "done" ? "\u0643\u0633\u0628\u062A \u0627\u0644\u062A\u0644\u0627\u062A\u0629" : "\u0627\u0644\u062D\u0644\u0628\u0629 \u0645\u0627\u062A\u062A\u0647\u0632\u0651\u0634"));
+      overlay.appendChild(el("p", "nz-ov-text", phase === "done" ? "\u062A\u0644\u0627\u062A \u062E\u0635\u0648\u0645 \u0648\u062F\u0645 \u0648\u0627\u062D\u062F. \u062C\u0631\u0651\u0628 \u062A\u062E\u0644\u0635 \u0628\u062F\u0645 \u0623\u0643\u062A\u0631." : "\u0648\u0642\u0639\u062A \u0641\u064A \u0627\u0644\u062C\u0648\u0644\u0629 " + String(st.round || 1) + ". \u0627\u0644\u0635\u062F \u0648\u0627\u0644\u062A\u0641\u0627\u062F\u0649 \u0647\u0645\u0627 \u0627\u0644\u0644\u064A \u0628\u064A\u0639\u062F\u0651\u0648\u0643."));
       overlay.appendChild(scoreBlock(st));
       const again = btn("\u0623\u0639\u062F \u0645\u0646 \u0627\u0644\u0623\u0648\u0644", "nz-start", "\u0623\u0639\u062F \u0645\u0646 \u0627\u0644\u0623\u0648\u0644");
       again.addEventListener("pointerdown", (e) => {
@@ -3136,7 +3215,7 @@
     wrap.appendChild(big);
     const rows = [
       ["\u062C\u0648\u0644\u0627\u062A \u0643\u0633\u0628\u062A\u0647\u0627", String(run.wins || 0)],
-      ["\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629", String(run.best || 0)],
+      ["\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629 \u0636\u0631\u0628\u0627\u062A", String(run.best || 0)],
       ["\u062A\u0641\u0627\u062F\u064A \u0645\u062B\u0627\u0644\u064A", String(run.perfect || 0)],
       ["\u0635\u062F\u0651", String(run.parry || 0)]
     ];
