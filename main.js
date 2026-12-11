@@ -1272,9 +1272,9 @@
     let hx = -30;
     let kk = 0;
     while (hx < cssW + 60) {
-      const bw = 34 + ((kk * 17) % 5) * 5;
-      const bh = 46 + ((kk * 23) % 4) * 9;
-      const hY = cssH - 6 - ((kk * 31) % 3) * 7;
+      const bw = 38 + ((kk * 17) % 5) * 6;
+      const bh = 74 + ((kk * 23) % 4) * 13;
+      const hY = cssH - 2 - ((kk * 31) % 3) * 9;
       x.beginPath();
       x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, 0, Math.PI * 2);
       x.fill();
