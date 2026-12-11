@@ -603,6 +603,23 @@
     ctx.restore();
   }
 
+  function drawCastShadow(ctx, x, y, w, len, alpha) {
+    const g = ctx.createLinearGradient(x, y, x - len, y + 12);
+    g.addColorStop(0, `rgba(16,9,18,${0.44 * alpha})`);
+    g.addColorStop(0.5, `rgba(16,9,18,${0.2 * alpha})`);
+    g.addColorStop(1, "rgba(16,9,18,0)");
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.85, y - 4);
+    ctx.lineTo(x + w * 0.85, y - 4);
+    ctx.lineTo(x - len + w * 0.4, y + 17);
+    ctx.lineTo(x - len - w * 0.2, y + 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawScarf(ctx, f, t) {
     const sp = Math.min(1, Math.abs(f.vx) / 165);
     const len = 48 + sp * 30;
@@ -2438,6 +2455,8 @@
       }
       ctx.globalAlpha = 1;
       drawCrowd(ctx, this.t);
+      drawCastShadow(ctx, this.player.x, GROUND + 3, 26 * S, 150, 1);
+      drawCastShadow(ctx, this.enemy.x, GROUND + 3, 30 * S * (this.enemy.scale || 1), 170, 1);
       drawShadow(ctx, this.player.x, GROUND + 2, 34 * S, 1);
       drawShadow(ctx, this.enemy.x, GROUND + 2, 40 * S * (this.enemy.scale || 1), 1);
       ctx.save();
