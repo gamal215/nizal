@@ -209,9 +209,9 @@
     })
   };
   var PLAYER_LOOK = {
-    body: "#1b1524",
-    bodyDark: "#120d19",
-    bodyLight: "#3b2c42",
+    body: "#2c2239",
+    bodyDark: "#181222",
+    bodyLight: "#5d4a76",
     rim: "#ffe08a",
     accent: "#8e2f3a",
     eye: "#ffd27a",
@@ -223,9 +223,9 @@
     slashEdge: true
   };
   var ENEMY_LOOK = {
-    body: "#241a1f",
-    bodyDark: "#170f14",
-    bodyLight: "#40282c",
+    body: "#3a2b31",
+    bodyDark: "#201418",
+    bodyLight: "#6d4b51",
     rim: "#ffb566",
     accent: "#5d1f28",
     eye: "#ff6a4a",
@@ -519,6 +519,28 @@
       const light = rim ? void 0 : look.bodyLight;
       skirtShape(ctx, p, col, b, light);
       torsoShape(ctx, p, col, b, light);
+      if (!rim) {
+        // طيّات القماش وحدّ مضيء على الكتف
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = look.bodyDark;
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(p.hip.x - 5, p.hip.y - 6);
+        ctx.quadraticCurveTo(p.chest.x - 3, p.chest.y + 6, p.chest.x + 5, p.chest.y - 2);
+        ctx.moveTo(p.hip.x + 2, p.hip.y - 8);
+        ctx.quadraticCurveTo(p.chest.x + 4, p.chest.y + 4, p.chest.x + 12, p.chest.y - 7);
+        ctx.stroke();
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.strokeStyle = look.bodyLight;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p.chest.x - 8, p.chest.y - 7);
+        ctx.quadraticCurveTo(p.chest.x + 2, p.chest.y - 12, p.chest.x + 12, p.chest.y - 8);
+        ctx.stroke();
+        ctx.restore();
+      }
       limbSeg(ctx, p.hip, p.footF, -4, 14.2 * b, 9.8 * b, col);
       footShape(ctx, p.footF, col, b);
       headShape(ctx, p, look, col, rim);
@@ -1405,9 +1427,9 @@
   ];
   var COUNTER = { w: 104, a: 76, r: 226, dmg: 23, kb: 206, hs: 195 };
   var TWIN_LOOK = {
-    body: "#14202a",
-    bodyDark: "#0c141c",
-    bodyLight: "#27414e",
+    body: "#1d3140",
+    bodyDark: "#0f1c26",
+    bodyLight: "#3d657b",
     rim: "#8df0d2",
     accent: "#1f5a52",
     eye: "#9dffe4",
@@ -1419,9 +1441,9 @@
     slashEdge: true
   };
   var WARDEN_LOOK = {
-    body: "#1c1614",
-    bodyDark: "#100c0b",
-    bodyLight: "#3a2b22",
+    body: "#2e2421",
+    bodyDark: "#171010",
+    bodyLight: "#5e483b",
     rim: "#e8b45a",
     accent: "#4a1a16",
     eye: "#ff8a4a",
