@@ -1445,16 +1445,16 @@
     {
       id: "warden",
       name: "\u0627\u0644\u062D\u0627\u0631\u0633",
-      hp: 172,
+      hp: 156,
       look: WARDEN_LOOK,
       scale: 1.08,
       moves: {
         light: { w: 430, a: 96, r: 380, dmg: 12, kb: 112, hs: 96 },
         heavy: { w: 700, a: 120, r: 660, dmg: 23, kb: 220, hs: 158, armor: true },
         jab: { w: 210, a: 80, r: 340, dmg: 8, kb: 92, hs: 80 },
-        punish: { w: 260, a: 90, r: 430, dmg: 23, kb: 205, hs: 155, armor: true }
+        punish: { w: 260, a: 90, r: 430, dmg: 18, kb: 205, hs: 155, armor: true }
       },
-      ai: { want: 112, walk: 0.5, cool: [620, 980], block: 0, guard: 340, heavy: 0.42, wakeUp: false, chain: 0, retreat: 0, punish: true, counter: 0.6, set: true, setDur: 780, setCool: 1900, superArmor: true }
+      ai: { want: 112, walk: 0.5, cool: [620, 980], block: 0, guard: 340, heavy: 0.42, wakeUp: false, chain: 0, retreat: 0, punish: true, counter: 0.6, set: true, setDur: 700, setCool: 1900, superArmor: true }
     }
   ];
   var FLASH_LOOK = (l) => ({
@@ -3195,7 +3195,7 @@
     } else if (phase === "done" || phase === "lose") {
       const st = lastHud || {};
       overlay.appendChild(el("p", "nz-ov-kicker", phase === "done" ? "\u062E\u0644\u0635\u062A \u0627\u0644\u062A\u0644\u0627\u062A\u0629" : "\u062E\u0633\u0631\u062A"));
-      overlay.appendChild(el("h2", "nz-ov-title", phase === "done" ? "\u0643\u0633\u0628\u062A \u0627\u0644\u062A\u0644\u0627\u062A\u0629" : "\u0627\u0644\u062D\u0644\u0628\u0629 \u0645\u0627\u062A\u062A\u0647\u0632\u0651\u0634"));
+      overlay.appendChild(el("h2", "nz-ov-title", phase === "done" ? "\u0643\u0633\u0628\u062A\u0647\u0645" : "\u0627\u0644\u062D\u0644\u0628\u0629 \u0645\u0627\u062A\u062A\u0647\u0632\u0651\u0634"));
       overlay.appendChild(el("p", "nz-ov-text", phase === "done" ? "\u062A\u0644\u0627\u062A \u062E\u0635\u0648\u0645 \u0648\u062F\u0645 \u0648\u0627\u062D\u062F. \u062C\u0631\u0651\u0628 \u062A\u062E\u0644\u0635 \u0628\u062F\u0645 \u0623\u0643\u062A\u0631." : "\u0648\u0642\u0639\u062A \u0641\u064A \u0627\u0644\u062C\u0648\u0644\u0629 " + String(st.round || 1) + ". \u0627\u0644\u0635\u062F \u0648\u0627\u0644\u062A\u0641\u0627\u062F\u0649 \u0647\u0645\u0627 \u0627\u0644\u0644\u064A \u0628\u064A\u0639\u062F\u0651\u0648\u0643."));
       overlay.appendChild(scoreBlock(st));
       const again = btn("\u0623\u0639\u062F \u0645\u0646 \u0627\u0644\u0623\u0648\u0644", "nz-start", "\u0623\u0639\u062F \u0645\u0646 \u0627\u0644\u0623\u0648\u0644");
