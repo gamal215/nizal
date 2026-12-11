@@ -2,60 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fdfcfb">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120b1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>نزال</title>
-<meta name="description" content="نزال: سيف واحد، خصم واحد. لعبة قتال صغيرة تعمل في متصفح الهاتف.">
+<meta name="description" content="نزال: سيف واحد، خصم واحد. مبارزة سريعة تعمل في متصفح الهاتف.">
 <link rel="stylesheet" href="main.css">
 </head>
-<body>
+<body data-look="4">
 <div id="root"></div>
 <script src="main.js"></script>
-<style>/* ===== لوحات ألوان مرسومة (Brushland-style warm grade) ===== */
-.look-tint{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .35s}
-.look-vig{position:fixed;inset:0;pointer-events:none;z-index:5;pointer-events:none;transition:opacity .35s}
-body[data-look="0"] canvas{filter:saturate(1.12) contrast(1.05) sepia(.06) brightness(1.05)}
-body[data-look="0"] .look-tint{opacity:1;mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 12%,rgba(255,222,164,.30),rgba(255,168,96,.14) 48%,rgba(80,36,8,.26) 100%)}
-body[data-look="0"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 46%,rgba(24,12,2,.24) 100%)}
-body[data-look="1"] canvas{filter:saturate(1.24) contrast(1.09) sepia(.16) hue-rotate(-6deg) brightness(1.02)}
-body[data-look="1"] .look-tint{opacity:1;mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 10%,rgba(255,190,112,.42),rgba(255,120,52,.20) 52%,rgba(60,20,4,.34) 100%)}
-body[data-look="1"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 46%,rgba(24,12,2,.32) 100%)}
-body[data-look="2"] canvas{filter:saturate(1.06) contrast(1.03) brightness(1.08)}
-body[data-look="2"] .look-tint{opacity:1;mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 8%,rgba(228,242,255,.26),rgba(255,240,206,.12) 55%,rgba(110,84,44,.14) 100%)}
-body[data-look="2"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 46%,rgba(24,12,2,.14) 100%)}
-body[data-look="3"] canvas{filter:saturate(.92) contrast(1.1) brightness(.9)}
-body[data-look="4"] canvas{filter:saturate(1.62) contrast(1.34) brightness(1.03)}
-body[data-look="4"] .look-tint{opacity:1;background:linear-gradient(180deg,rgba(212,80,46,.34) 0%,rgba(200,110,60,.16) 52%,rgba(27,42,74,.46) 100%)}
-body[data-look="4"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 52%,rgba(12,8,4,.42) 100%)}
-body[data-look="3"] .look-tint{opacity:1;mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 8%,rgba(140,172,255,.22),rgba(60,80,150,.18) 55%,rgba(4,8,20,.46) 100%)}
-body[data-look="3"] .look-vig{opacity:1;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 46%,rgba(24,12,2,.38) 100%)}
-.look-btn{position:fixed;left:10px;bottom:10px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,14,8,.72);color:#ffe9c8;font-size:19px;font-family:inherit;display:grid;place-items:center;cursor:pointer}
-.look-btn:active{transform:scale(.94)}
-.look-name{position:fixed;left:60px;bottom:18px;z-index:60;color:#ffe9c8;background:rgba(20,14,8,.72);border-radius:99px;padding:3px 12px;font:600 13px Tahoma,sans-serif;pointer-events:none;opacity:0;transition:opacity .25s}
-.look-name.on{opacity:1}</style>
-
-<script>
-(function () {
-  var NAMES = ["مرسومة", "غروب ذهبي", "ضحى صافي", "ليل قمري", "ملصق"];
-  var cur = 4;
-  try { var v = parseInt(localStorage.getItem('look-grade') || '0', 10); if (v >= 0 && v < NAMES.length) cur = v; } catch (e) { }
-  var tint = document.createElement('div'); tint.className = 'look-tint'; document.body.appendChild(tint);
-  var vig = document.createElement('div'); vig.className = 'look-vig'; document.body.appendChild(vig);
-  var btn = document.createElement('button'); btn.className = 'look-btn'; btn.type = 'button'; btn.textContent = '\ud83c\udfa8';
-  btn.setAttribute('aria-label', 'لوحة الألوان'); document.body.appendChild(btn);
-  var tag = document.createElement('div'); tag.className = 'look-name'; document.body.appendChild(tag);
-  function paint(show) {
-    document.body.setAttribute('data-look', String(cur));
-    try { localStorage.setItem('look-grade', String(cur)); } catch (e) { }
-    if (show !== false) { tag.textContent = NAMES[cur]; tag.classList.add('on'); clearTimeout(paint._t); paint._t = setTimeout(function () { tag.classList.remove('on'); }, 1600); }
-  }
-  btn.addEventListener('click', function () { cur = (cur + 1) % NAMES.length; paint(); });
-  paint(false);
-  window.__look = function (i) { cur = ((i | 0) % NAMES.length + NAMES.length) % NAMES.length; paint(false); return NAMES[cur]; };
-  window.__looks = NAMES;
-  
-})();
-</script>
 </body>
 </html>
