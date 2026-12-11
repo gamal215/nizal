@@ -705,29 +705,54 @@
   // --- foreground silhouette + embers: depth layer, Brushland-style ---
   function drawCrowd(ctx, t) {
     ctx.save();
-    for (let i = 0; i < 54; i++) {
-      const x = 18 + i * 10.6 + Math.sin(i * 1.7) * 3;
-      const bob = Math.sin(t * 0.0016 + i * 0.9) * 1.6;
-      const hgt = 17 + ((i * 7) % 5) * 1.8;
-      const y = GROUND - 4 + bob;
-      ctx.fillStyle = i % 3 === 0 ? "#2b1a26" : "#241521";
+    for (let i = 0; i < 46; i++) {
+      const x = 6 + i * 12.6 + Math.sin(i * 2.3) * 4;
+      const bob = Math.sin(t * 0.0013 + i * 1.1) * 1.2;
+      const hgt = 12 + ((i * 5) % 4) * 1.4;
+      const y = GROUND - 13 + bob;
+      ctx.fillStyle = i % 2 ? "rgba(38,24,40,0.75)" : "rgba(30,19,32,0.75)";
       ctx.beginPath();
-      ctx.moveTo(x - 4.6, y);
-      ctx.quadraticCurveTo(x - 4.2, y - hgt * 0.62, x, y - hgt * 0.66);
-      ctx.quadraticCurveTo(x + 4.2, y - hgt * 0.62, x + 4.6, y);
+      ctx.moveTo(x - 4, y);
+      ctx.quadraticCurveTo(x - 3.6, y - hgt * 0.6, x, y - hgt * 0.64);
+      ctx.quadraticCurveTo(x + 3.6, y - hgt * 0.6, x + 4, y);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(x + Math.sin(i * 2.1) * 0.7, y - hgt * 0.8, 3.1, 0, Math.PI * 2);
+      ctx.arc(x, y - hgt * 0.78, 2.6, 0, Math.PI * 2);
       ctx.fill();
-      if (i % 6 === 0) {
-        ctx.strokeStyle = "rgba(255,168,104,0.34)";
-        ctx.lineWidth = 1.1;
+    }
+    const TONES = ["#3b2434", "#2c1b2b", "#4a2c33", "#33203a", "#57333a"];
+    for (let i = 0; i < 54; i++) {
+      const x = 18 + i * 10.6 + Math.sin(i * 1.7) * 3;
+      const cheer = Math.sin(t * 0.0021 + i * 1.7);
+      const bob = Math.sin(t * 0.0016 + i * 0.9) * (1.6 + (cheer > 0.6 ? 2.2 : 0));
+      const hgt = 17 + ((i * 7) % 5) * 2.4;
+      const y = GROUND - 4 + bob;
+      ctx.fillStyle = TONES[(i * 3) % TONES.length];
+      ctx.beginPath();
+      ctx.moveTo(x - 4.8, y);
+      ctx.quadraticCurveTo(x - 4.2, y - hgt * 0.62, x, y - hgt * 0.66);
+      ctx.quadraticCurveTo(x + 4.2, y - hgt * 0.62, x + 4.8, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + Math.sin(i * 2.1) * 0.7, y - hgt * 0.8, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      if (cheer > 0.75) {
+        ctx.strokeStyle = TONES[(i * 3) % TONES.length];
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(x - 4.2, y - hgt * 0.5);
-        ctx.quadraticCurveTo(x, y - hgt * 0.72, x + 4.2, y - hgt * 0.5);
+        ctx.moveTo(x + 4, y - hgt * 0.55);
+        ctx.lineTo(x + 5.5, y - hgt * 0.95);
         ctx.stroke();
       }
+      ctx.strokeStyle = "rgba(255,180,110,0.40)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(x - 4.4, y - hgt * 0.46);
+      ctx.quadraticCurveTo(x, y - hgt * 0.72, x + 4.4, y - hgt * 0.46);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -1052,6 +1077,20 @@
   function drawBrazier(ctx, x, t, seed) {
     const base = GROUND + 6;
     const flick = 0.82 + Math.sin(t * 7 + seed) * 0.1 + Math.sin(t * 11.3 + seed * 2) * 0.08;
+    // بركة نور النار على الرمل
+    const pool = ctx.createRadialGradient(x, base, 6, x, base, 165 * flick);
+    pool.addColorStop(0, "rgba(255,176,96,0.26)");
+    pool.addColorStop(0.45, "rgba(255,140,60,0.10)");
+    pool.addColorStop(1, "rgba(255,120,40,0)");
+    ctx.save();
+    ctx.translate(x, base);
+    ctx.scale(1, 0.36);
+    ctx.translate(-x, -base);
+    ctx.fillStyle = pool;
+    ctx.beginPath();
+    ctx.arc(x, base, 165 * flick, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     const g = ctx.createRadialGradient(x, base - 46, 4, x, base - 46, 96 * flick);
     g.addColorStop(0, "rgba(255,196,120,0.5)");
     g.addColorStop(0.4, "rgba(255,140,60,0.18)");
@@ -2463,6 +2502,12 @@
       ctx.fillStyle = sunPool;
       ctx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
       ctx.globalCompositeOperation = "source-over";
+      const hz = ctx.createLinearGradient(0, this.groundY - 165, 0, this.groundY + 6);
+      hz.addColorStop(0, "rgba(255,150,110,0)");
+      hz.addColorStop(0.62, "rgba(255,152,112,0.17)");
+      hz.addColorStop(1, "rgba(255,160,112,0.05)");
+      ctx.fillStyle = hz;
+      ctx.fillRect(0, this.groundY - 165, this.cssW, 175);
       const ox = this.cssW / 2 + kickX - 300 * k;
       const oy = this.groundY + kickY - GROUND * k;
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
@@ -2517,6 +2562,19 @@
         this.drawF(this.enemy, ctx);
       }
       this.drawParticles(ctx);
+      for (const f of [{ x: this.player.x, w: 30 * S }, { x: this.enemy.x, w: 34 * S * (this.enemy.scale || 1) }]) {
+        for (let i = 0; i < 4; i++) {
+          const ph = ((this.t * 0.00045) + i * 0.27) % 1;
+          const a = (1 - ph) * 0.20;
+          const dx2 = Math.sin(i * 2.4 + this.t * 0.0016) * f.w * 0.5;
+          const px2 = f.x + dx2 + ph * f.w * 0.9;
+          const py2 = GROUND + 5 - ph * 13;
+          ctx.fillStyle = `rgba(255,214,168,${a})`;
+          ctx.beginPath();
+          ctx.arc(px2, py2, 4.5 + ph * 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       drawEmbers(ctx, this.t);
       if (this.flashT > 0 && this.flashSpot) {
         const a = this.flashT / 74;
