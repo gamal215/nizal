@@ -605,9 +605,9 @@
 
   function drawCastShadow(ctx, x, y, w, len, alpha) {
     const g = ctx.createLinearGradient(x, y, x - len, y + 12);
-    g.addColorStop(0, `rgba(16,9,18,${0.44 * alpha})`);
-    g.addColorStop(0.5, `rgba(16,9,18,${0.2 * alpha})`);
-    g.addColorStop(1, "rgba(16,9,18,0)");
+    g.addColorStop(0, `rgba(12,6,14,${0.78 * alpha})`);
+    g.addColorStop(0.45, `rgba(12,6,14,${0.42 * alpha})`);
+    g.addColorStop(1, "rgba(12,6,14,0)");
     ctx.save();
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -2455,8 +2455,8 @@
       }
       ctx.globalAlpha = 1;
       drawCrowd(ctx, this.t);
-      drawCastShadow(ctx, this.player.x, GROUND + 3, 26 * S, 150, 1);
-      drawCastShadow(ctx, this.enemy.x, GROUND + 3, 30 * S * (this.enemy.scale || 1), 170, 1);
+      drawCastShadow(ctx, this.player.x, GROUND + 3, 34 * S, 210, 1);
+      drawCastShadow(ctx, this.enemy.x, GROUND + 3, 38 * S * (this.enemy.scale || 1), 230, 1);
       drawShadow(ctx, this.player.x, GROUND + 2, 34 * S, 1);
       drawShadow(ctx, this.enemy.x, GROUND + 2, 40 * S * (this.enemy.scale || 1), 1);
       ctx.save();
