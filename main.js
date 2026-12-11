@@ -2481,6 +2481,18 @@
       drawCastShadow(ctx, this.enemy.x, GROUND + 3, 38 * S * (this.enemy.scale || 1), 230, 1);
       drawShadow(ctx, this.player.x, GROUND + 2, 34 * S, 1);
       drawShadow(ctx, this.enemy.x, GROUND + 2, 40 * S * (this.enemy.scale || 1), 1);
+      // ضوء دافي راجع من الأرض على الرجلين
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const f of [{ x: this.player.x, w: 58 * S }, { x: this.enemy.x, w: 66 * S * (this.enemy.scale || 1) }]) {
+        const bg = ctx.createRadialGradient(f.x, GROUND + 6, 2, f.x, GROUND + 6, f.w);
+        bg.addColorStop(0, "rgba(255,186,120,0.16)");
+        bg.addColorStop(0.55, "rgba(255,160,96,0.06)");
+        bg.addColorStop(1, "rgba(255,150,80,0)");
+        ctx.fillStyle = bg;
+        ctx.fillRect(f.x - f.w, GROUND + 6 - f.w, f.w * 2, f.w * 2);
+      }
+      ctx.restore();
       ctx.save();
       ctx.translate(this.player.x, GROUND + 2);
       ctx.scale(S, S);
