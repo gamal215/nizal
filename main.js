@@ -1268,15 +1268,15 @@
     x.fillRect(0, gY + floorH * 0.45, cssW, floorH * 0.55);
 
     // ---- near edge: front row behind a stone parapet ----
-    const parH = Math.max(44, 62 * u);
+    const parH = Math.max(40, 54 * u);
     const parTop = cssH - parH;
     x.fillStyle = "#0a060e";
     let hx = -30;
     let kk = 0;
     while (hx < cssW + 60) {
-      const bw = 38 + ((kk * 17) % 5) * 6;
-      const bh = 66 + ((kk * 23) % 4) * 12;
-      const hY = parTop + 8 - ((kk * 31) % 3) * 7;
+      const bw = 32 + ((kk * 17) % 5) * 5;
+      const bh = 40 + ((kk * 23) % 4) * 8;
+      const hY = parTop + 12 - ((kk * 31) % 3) * 6;
       x.beginPath();
       x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, 0, Math.PI * 2);
       x.fill();
@@ -1295,13 +1295,13 @@
       kk++;
     }
     const stone = x.createLinearGradient(0, parTop, 0, cssH);
-    stone.addColorStop(0, "#3b2831");
-    stone.addColorStop(0.35, "#261a22");
-    stone.addColorStop(1, "#120b13");
+    stone.addColorStop(0, "#4d3641");
+    stone.addColorStop(0.3, "#33232c");
+    stone.addColorStop(1, "#171018");
     x.fillStyle = stone;
     x.fillRect(0, parTop, cssW, parH);
-    x.fillStyle = "rgba(255,190,124,0.52)";
-    x.fillRect(0, parTop, cssW, 2.4);
+    x.fillStyle = "rgba(255,196,132,0.72)";
+    x.fillRect(0, parTop, cssW, 2.6);
     const lip = x.createLinearGradient(0, parTop + 2, 0, parTop + 11);
     lip.addColorStop(0, "rgba(255,150,88,0.2)");
     lip.addColorStop(1, "rgba(255,150,88,0)");
@@ -2214,8 +2214,8 @@
         ctx.fillRect(this.flashSpot.x - 160 * S, this.flashSpot.y - 160 * S, 320 * S, 320 * S);
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.drawNearTorch(ctx, this.cssW * 0.135, this.parTop + 2, this.t, 0.7);
-      this.drawNearTorch(ctx, this.cssW * 0.865, this.parTop + 2, this.t, 2.9);
+      this.drawNearTorch(ctx, this.cssW * 0.145, this.parTop - 30, this.t, 0.7);
+      this.drawNearTorch(ctx, this.cssW * 0.855, this.parTop - 30, this.t, 2.9);
       this.drawScreenFx(ctx);
     }
     drawNearTorch(ctx, x, y, t, seed) {
@@ -2228,7 +2228,8 @@
       ctx.beginPath();
       ctx.arc(x, y - 26, 78 * fl, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#170f18";
+      ctx.fillStyle = "#1a1119";
+      ctx.fillRect(x - 3.5, y + 2, 7, Math.max(6, this.cssH - y - 2));
       ctx.beginPath();
       ctx.moveTo(x - 17, y - 4);
       ctx.lineTo(x + 17, y - 4);
