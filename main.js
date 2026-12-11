@@ -2413,6 +2413,17 @@
       const ax = this.cssW / 2;
       const ay = this.groundY;
       if (this.bg) ctx.drawImage(this.bg, ax - ax * si + kickX, ay - ay * si + kickY, this.cssW * si, this.cssH * si);
+      const lx = this.cssW / 2 + kickX + (396 - 300) * k;
+      const ly = this.groundY + kickY + 16 * k;
+      const lr = 260 * k;
+      const sunPool = ctx.createRadialGradient(lx, ly, 8 * k, lx, ly, lr);
+      sunPool.addColorStop(0, "rgba(255,206,146,0.26)");
+      sunPool.addColorStop(0.45, "rgba(255,184,116,0.10)");
+      sunPool.addColorStop(1, "rgba(255,172,100,0)");
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = sunPool;
+      ctx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+      ctx.globalCompositeOperation = "source-over";
       const ox = this.cssW / 2 + kickX - 300 * k;
       const oy = this.groundY + kickY - GROUND * k;
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
