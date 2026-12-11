@@ -1072,14 +1072,18 @@
 
     // ---- sky ----
     const sky = x.createLinearGradient(0, 0, 0, gY + 4);
-    sky.addColorStop(0, "#0b0716");
-    sky.addColorStop(0.16, "#150d24");
-    sky.addColorStop(0.34, "#2c1636");
-    sky.addColorStop(0.52, "#4c2044");
-    sky.addColorStop(0.68, "#7d3044");
-    sky.addColorStop(0.82, "#b44e3c");
-    sky.addColorStop(0.92, "#e07a3e");
-    sky.addColorStop(1, "#f6ab60");
+    sky.addColorStop(0, "#100a1e");
+    sky.addColorStop(0.1, "#160e26");
+    sky.addColorStop(0.2, "#1f1230");
+    sky.addColorStop(0.3, "#2b1638");
+    sky.addColorStop(0.4, "#3a1c3f");
+    sky.addColorStop(0.5, "#4e2245");
+    sky.addColorStop(0.6, "#662a45");
+    sky.addColorStop(0.7, "#833343");
+    sky.addColorStop(0.79, "#a7433e");
+    sky.addColorStop(0.87, "#c95a3c");
+    sky.addColorStop(0.94, "#e6803f");
+    sky.addColorStop(1, "#f7ae62");
     x.fillStyle = sky;
     x.fillRect(0, 0, cssW, gY + 4);
 
@@ -1265,29 +1269,27 @@
 
     // ---- front row: backs of heads at the bottom edge ----
     x.fillStyle = "#0a060e";
-    let hx = -40;
+    let hx = -30;
     let kk = 0;
-    while (hx < cssW + 50) {
-      const bw = (30 + ((kk * 17) % 16)) * u * 0.5;
-      const bh = (40 + ((kk * 23) % 20)) * u * 0.55;
-      const hY = cssH - bh * 0.30;
+    while (hx < cssW + 60) {
+      const bw = 34 + ((kk * 17) % 5) * 5;
+      const bh = 46 + ((kk * 23) % 4) * 9;
+      const hY = cssH - 6 - ((kk * 31) % 3) * 7;
       x.beginPath();
-      x.ellipse(hx, hY - bh * 0.42, bw * 0.52, bh * 0.42, 0, 0, Math.PI * 2);
+      x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, 0, Math.PI * 2);
       x.fill();
       x.beginPath();
-      x.moveTo(hx - bw * 0.85, cssH + 4);
-      x.quadraticCurveTo(hx - bw * 0.8, hY - bh * 0.1, hx, hY - bh * 0.16);
-      x.quadraticCurveTo(hx + bw * 0.8, hY - bh * 0.1, hx + bw * 0.85, cssH + 4);
+      x.moveTo(hx - bw * 0.95, cssH + 8);
+      x.quadraticCurveTo(hx - bw * 0.86, hY - bh * 0.16, hx, hY - bh * 0.24);
+      x.quadraticCurveTo(hx + bw * 0.86, hY - bh * 0.16, hx + bw * 0.95, cssH + 8);
       x.closePath();
       x.fill();
-      if (kk % 4 === 0) {
-        x.strokeStyle = "rgba(255,158,96,0.18)";
-        x.lineWidth = 1.1;
-        x.beginPath();
-        x.ellipse(hx, hY - bh * 0.42, bw * 0.52, bh * 0.42, 0, Math.PI * 0.9, Math.PI * 2.1);
-        x.stroke();
-      }
-      hx += bw * 1.45 + 3 * u;
+      x.strokeStyle = "rgba(255,150,86,0.16)";
+      x.lineWidth = 1.3;
+      x.beginPath();
+      x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, Math.PI * 0.85, Math.PI * 2.15);
+      x.stroke();
+      hx += bw * 1.18;
       kk++;
     }
 
