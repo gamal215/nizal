@@ -1531,6 +1531,7 @@
         p.whiff = false;
         if (counter) {
           p.counterWin = 0;
+          p.vx = p.face * 250;
           this.sfx.counter();
         } else {
           this.sfx.swing(1, 1);
@@ -1555,11 +1556,11 @@
           const incoming = e.st === "windup" && e.stDur - e.stT < 240 && d < REACH + 60 || e.st === "swing" && d < REACH + 34;
           p.st = "dodge";
           p.stT = 0;
-          p.stDur = 270;
+          p.stDur = incoming ? 230 : 270;
           p.invuln = 240;
           p.combo = 0;
           const dir = this.move !== 0 ? Math.sign(this.move) : -p.face;
-          p.vx = dir * 366;
+          p.vx = dir * (incoming ? 250 : 366);
           if (incoming) this.perfectDodge();
           else this.sfx.dodge(false);
         }
@@ -1842,8 +1843,9 @@
     tryHit(att, def) {
       if (att.st !== "swing" || att.hitDone || !att.hit) return;
       if (def.st === "dead") return;
+      const reach = att.counter ? REACH + 44 : REACH;
       const ahead = (def.x - att.x) * att.face;
-      if (ahead < -26 || ahead > REACH) return;
+      if (ahead < -26 || ahead > reach) return;
       if (def.invuln > 0) return;
       att.hitDone = true;
       const contact = { x: att.x + att.face * REACH * 0.52, y: GROUND - 86 * S };
