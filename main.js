@@ -1268,15 +1268,16 @@
     x.fillRect(0, gY + floorH * 0.45, cssW, floorH * 0.55);
 
     // ---- near edge: front row behind a stone parapet ----
-    const parH = Math.max(40, 54 * u);
-    const parTop = cssH - parH;
+    // The parapet sits ABOVE the control pad (pad top ~ cssH-89), so its face is visible.
+    const parH = Math.max(72, 78 * u);
+    const parTop = cssH - 74 * u - parH;
     x.fillStyle = "#0a060e";
     let hx = -30;
     let kk = 0;
     while (hx < cssW + 60) {
-      const bw = 32 + ((kk * 17) % 5) * 5;
-      const bh = 40 + ((kk * 23) % 4) * 8;
-      const hY = parTop + 12 - ((kk * 31) % 3) * 6;
+      const bw = 34 + ((kk * 17) % 5) * 5;
+      const bh = 42 + ((kk * 23) % 4) * 8;
+      const hY = parTop + 10 - ((kk * 31) % 3) * 6;
       x.beginPath();
       x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, 0, Math.PI * 2);
       x.fill();
@@ -1286,62 +1287,63 @@
       x.quadraticCurveTo(hx + bw * 0.86, hY - bh * 0.16, hx + bw * 0.95, hY + bh * 0.5);
       x.closePath();
       x.fill();
-      x.strokeStyle = "rgba(255,150,86,0.17)";
-      x.lineWidth = 1.3;
+      x.strokeStyle = "rgba(255,150,86,0.20)";
+      x.lineWidth = 1.4;
       x.beginPath();
       x.ellipse(hx, hY - bh * 0.55, bw * 0.42, bh * 0.34, 0, Math.PI * 0.85, Math.PI * 2.15);
       x.stroke();
       hx += bw * 1.16;
       kk++;
     }
-    // stone face: big blocks, lighter face, cast shadow under the lip
-    const stone = x.createLinearGradient(0, parTop, 0, cssH);
-    stone.addColorStop(0, "#6b4f56");
-    stone.addColorStop(0.22, "#523a42");
-    stone.addColorStop(0.7, "#38262e");
-    stone.addColorStop(1, "#221620");
+    // stone face: lighter, big blocks, hard mortar, cast shadow under the lip
+    const stone = x.createLinearGradient(0, parTop, 0, parTop + parH);
+    stone.addColorStop(0, "#9a767c");
+    stone.addColorStop(0.3, "#75565e");
+    stone.addColorStop(0.72, "#4a333c");
+    stone.addColorStop(1, "#2a1b24");
     x.fillStyle = stone;
     x.fillRect(0, parTop, cssW, parH);
-    const lip = x.createLinearGradient(0, parTop, 0, parTop + 14);
-    lip.addColorStop(0, "rgba(255,206,150,0.34)");
-    lip.addColorStop(1, "rgba(255,160,96,0)");
-    x.fillStyle = lip;
-    x.fillRect(0, parTop, cssW, 14);
-    x.fillStyle = "rgba(255,214,158,0.86)";
-    x.fillRect(0, parTop, cssW, 2.6);
-    const cast = x.createLinearGradient(0, parTop + 2.6, 0, parTop + 16);
-    cast.addColorStop(0, "rgba(10,5,12,0.55)");
-    cast.addColorStop(1, "rgba(10,5,12,0)");
-    x.fillStyle = cast;
-    x.fillRect(0, parTop + 2.6, cssW, 14);
-    // two rows of big blocks, offset
-    const rowH = parH * 0.5;
+    // two rows of big blocks, offset half a block
+    const rowH = parH / 2;
     for (let r = 0; r < 2; r++) {
-      const yTop = parTop + 3 + r * rowH;
+      const yTop = parTop + 2 + r * rowH;
       const bwid = cssW / (r === 0 ? 4 : 5);
       const off = r === 0 ? 0 : bwid * 0.5;
       for (let i = -1; i < (r === 0 ? 5 : 6); i++) {
         const bx3 = i * bwid + off;
-        const shade = 0.05 + ((i + r * 3) % 3) * 0.045;
-        x.fillStyle = `rgba(255,226,190,${shade})`;
-        x.fillRect(bx3 + 1.5, yTop + 1.5, bwid - 3, rowH - 3);
-        x.strokeStyle = "rgba(9,5,11,0.72)";
-        x.lineWidth = 2.2;
+        const shade = 0.07 + ((i + r * 3) % 3) * 0.06;
+        x.fillStyle = `rgba(255,232,200,${shade})`;
+        x.fillRect(bx3 + 2, yTop + 2, bwid - 4, rowH - 4);
+        // lit top edge of each block
+        x.fillStyle = "rgba(255,238,208,0.30)";
+        x.fillRect(bx3 + 2, yTop + 2, bwid - 4, 2.2);
+        // mortar joint
+        x.strokeStyle = "rgba(12,7,14,0.88)";
+        x.lineWidth = 3;
         x.strokeRect(bx3, yTop, bwid, rowH);
-        x.strokeStyle = "rgba(255,214,166,0.12)";
-        x.lineWidth = 1;
-        x.beginPath();
-        x.moveTo(bx3 + 2, yTop + rowH - 1);
-        x.lineTo(bx3 + bwid - 2, yTop + rowH - 1);
-        x.stroke();
       }
     }
-    x.strokeStyle = "rgba(9,5,11,0.6)";
-    x.lineWidth = 2;
-    x.beginPath();
-    x.moveTo(0, parTop + 3 + rowH);
-    x.lineTo(cssW, parTop + 3 + rowH);
-    x.stroke();
+    // capstone row + lit lip + shadow it casts down the face
+    x.fillStyle = "rgba(24,14,20,0.55)";
+    x.fillRect(0, parTop, cssW, 2);
+    const lip = x.createLinearGradient(0, parTop, 0, parTop + 10);
+    lip.addColorStop(0, "rgba(255,216,168,0.55)");
+    lip.addColorStop(1, "rgba(255,170,110,0)");
+    x.fillStyle = lip;
+    x.fillRect(0, parTop, cssW, 10);
+    x.fillStyle = "rgba(255,226,176,0.95)";
+    x.fillRect(0, parTop - 1.5, cssW, 3);
+    const cast = x.createLinearGradient(0, parTop + 1.5, 0, parTop + 20);
+    cast.addColorStop(0, "rgba(10,5,12,0.62)");
+    cast.addColorStop(1, "rgba(10,5,12,0)");
+    x.fillStyle = cast;
+    x.fillRect(0, parTop + 1.5, cssW, 20);
+    // dark footing so the band closes against the pad
+    const foot = x.createLinearGradient(0, parTop + parH - 14, 0, parTop + parH);
+    foot.addColorStop(0, "rgba(10,6,12,0)");
+    foot.addColorStop(1, "rgba(10,6,12,0.85)");
+    x.fillStyle = foot;
+    x.fillRect(0, parTop + parH - 14, cssW, 14);
 
     // ---- vignette + grain ----
     const vig = x.createRadialGradient(midX, gY * 0.78, cssH * 0.16, midX, gY * 0.78, cssH * 0.92);
