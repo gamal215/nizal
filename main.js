@@ -209,11 +209,11 @@
     })
   };
   var PLAYER_LOOK = {
-    body: "#2c2239",
-    bodyDark: "#181222",
-    bodyLight: "#5d4a76",
-    rim: "#ffe08a",
-    accent: "#8e2f3a",
+    body: "#2b2038",
+    bodyDark: "#170f22",
+    bodyLight: "#6a4a72",
+    rim: "#ffe6a4",
+    accent: "#b03a4e",
     eye: "#ffd27a",
     bulk: 1,
     weapon: "saber",
@@ -223,10 +223,10 @@
     slashEdge: true
   };
   var ENEMY_LOOK = {
-    body: "#3a2b31",
-    bodyDark: "#201418",
-    bodyLight: "#6d4b51",
-    rim: "#ffb566",
+    body: "#33222c",
+    bodyDark: "#1a1016",
+    bodyLight: "#77403a",
+    rim: "#ffc684",
     accent: "#5d1f28",
     eye: "#ff6a4a",
     bulk: 1.3,
@@ -407,27 +407,32 @@
       const curve = 15;
       const bx = hx + ca * L;
       const by = hy + sa * L;
-      ctx.fillStyle = "#dbe4ec";
+      const steel = ctx.createLinearGradient(hx - nx * 4, hy - ny * 4, hx + ca * L + nx * (4 + curve), hy + sa * L + ny * (4 + curve));
+      steel.addColorStop(0, "#8fa0b4");
+      steel.addColorStop(0.3, "#e9f2f9");
+      steel.addColorStop(0.58, "#ffffff");
+      steel.addColorStop(1, "#aebecd");
+      ctx.fillStyle = steel;
       ctx.beginPath();
-      ctx.moveTo(hx + ca * 5 + nx * 4.2, hy + sa * 5 + ny * 4.2);
+      ctx.moveTo(hx + ca * 5 + nx * 3.3, hy + sa * 5 + ny * 3.3);
       ctx.quadraticCurveTo(
-        hx + ca * L * 0.55 + nx * (4 + curve * 0.35),
-        hy + sa * L * 0.55 + ny * (4 + curve * 0.35),
+        hx + ca * L * 0.55 + nx * (3.2 + curve * 0.3),
+        hy + sa * L * 0.55 + ny * (3.2 + curve * 0.3),
         bx + nx * curve,
         by + ny * curve
       );
       ctx.quadraticCurveTo(
-        hx + ca * L * 0.62 + nx * (curve * 0.55),
-        hy + sa * L * 0.62 + ny * (curve * 0.55),
-        hx + ca * 5 - nx * 3.4,
-        hy + sa * 5 - ny * 3.4
+        hx + ca * L * 0.62 + nx * (curve * 0.5),
+        hy + sa * L * 0.62 + ny * (curve * 0.5),
+        hx + ca * 5 - nx * 2.7,
+        hy + sa * 5 - ny * 2.7
       );
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = "#fff6e2";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(hx + ca * 8 + nx * 4.4, hy + sa * 8 + ny * 4.4);
+      ctx.moveTo(hx + ca * 8 + nx * 3.4, hy + sa * 8 + ny * 3.4);
       ctx.quadraticCurveTo(
         hx + ca * L * 0.55 + nx * (4 + curve * 0.35),
         hy + sa * L * 0.55 + ny * (4 + curve * 0.35),
@@ -435,6 +440,13 @@
         by + ny * curve
       );
       ctx.stroke();
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(bx + nx * curve, by + ny * curve, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = "#d7ac53";
       ctx.lineWidth = 4.4;
       ctx.beginPath();
@@ -475,7 +487,11 @@
       const edgeApex = P(-1, 32);
       const hornBeard = P(-17, 30);
       const eyeBottom = P(-13, 3);
-      ctx.fillStyle = "#1d1319";
+      const axeG = ctx.createLinearGradient(eyeTop.x, eyeTop.y, edgeApex.x, edgeApex.y);
+      axeG.addColorStop(0, "#140c12");
+      axeG.addColorStop(0.55, "#3b2833");
+      axeG.addColorStop(1, "#6b4550");
+      ctx.fillStyle = axeG;
       ctx.beginPath();
       ctx.moveTo(pollBack.x, pollBack.y);
       ctx.lineTo(pollFront.x, pollFront.y);
@@ -507,40 +523,24 @@
     const b = look.bulk;
     const shF = { x: p.chest.x + 5, y: p.chest.y + 1 };
     const shB = { x: p.chest.x - 6, y: p.chest.y + 2 };
-    for (let pass = 0; pass < 2; pass++) {
-      const rim = pass === 0;
-      const col = rim ? look.rim : look.body;
-      const colDark = rim ? look.rim : look.bodyDark;
+    for (let pass = 0; pass < 3; pass++) {
+      const glow = pass === 0;
+      const rim = pass === 1;
+      const col = rim || glow ? look.rim : look.body;
+      const colDark = rim || glow ? look.rim : look.bodyDark;
       ctx.save();
-      if (rim) ctx.translate(sunDir * 1.75, -1.35);
+      if (glow) {
+        ctx.globalAlpha = alpha * 0.26;
+        ctx.translate(sunDir * 4.6, -3.4);
+      } else if (rim) {
+        ctx.translate(sunDir * 1.75, -1.35);
+      }
       limbSeg(ctx, shB, p.handB, 5, 10.4 * b, 8.2 * b, colDark);
       limbSeg(ctx, p.hip, p.footB, -4, 13.6 * b, 9.2 * b, colDark);
       footShape(ctx, p.footB, colDark, b);
       const light = rim ? void 0 : look.bodyLight;
       skirtShape(ctx, p, col, b, light);
       torsoShape(ctx, p, col, b, light);
-      if (!rim) {
-        // طيّات القماش وحدّ مضيء على الكتف
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.strokeStyle = look.bodyDark;
-        ctx.globalAlpha = alpha * 0.7;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(p.hip.x - 5, p.hip.y - 6);
-        ctx.quadraticCurveTo(p.chest.x - 3, p.chest.y + 6, p.chest.x + 5, p.chest.y - 2);
-        ctx.moveTo(p.hip.x + 2, p.hip.y - 8);
-        ctx.quadraticCurveTo(p.chest.x + 4, p.chest.y + 4, p.chest.x + 12, p.chest.y - 7);
-        ctx.stroke();
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.strokeStyle = look.bodyLight;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(p.chest.x - 8, p.chest.y - 7);
-        ctx.quadraticCurveTo(p.chest.x + 2, p.chest.y - 12, p.chest.x + 12, p.chest.y - 8);
-        ctx.stroke();
-        ctx.restore();
-      }
       limbSeg(ctx, p.hip, p.footF, -4, 14.2 * b, 9.8 * b, col);
       footShape(ctx, p.footF, col, b);
       headShape(ctx, p, look, col, rim);
@@ -549,7 +549,19 @@
       ctx.beginPath();
       ctx.arc(p.handF.x, p.handF.y, 5.4 * b, 0, Math.PI * 2);
       ctx.fill();
-      if (!rim) {
+      if (!rim && !glow) {
+        ctx.save();
+        ctx.strokeStyle = look.bodyLight;
+        ctx.globalAlpha = alpha * 0.5;
+        ctx.lineCap = "round";
+        ctx.lineWidth = 2.8 * b;
+        ctx.beginPath();
+        ctx.moveTo(p.chest.x + sunDir * 10 * b, p.chest.y - 9 * b);
+        ctx.quadraticCurveTo(p.chest.x + sunDir * 12.5 * b, p.chest.y + 9 * b, p.hip.x + sunDir * 9 * b, p.hip.y - 1);
+        ctx.moveTo(p.hip.x + sunDir * 8.5 * b, p.hip.y);
+        ctx.quadraticCurveTo(p.hip.x + sunDir * 11 * b, p.hip.y + 20 * b, p.footF.x + sunDir * 2 * b, p.footF.y - 14 * b);
+        ctx.stroke();
+        ctx.restore();
         ctx.strokeStyle = look.accent;
         ctx.lineWidth = 6.5;
         ctx.lineCap = "round";
@@ -705,54 +717,29 @@
   // --- foreground silhouette + embers: depth layer, Brushland-style ---
   function drawCrowd(ctx, t) {
     ctx.save();
-    for (let i = 0; i < 46; i++) {
-      const x = 6 + i * 12.6 + Math.sin(i * 2.3) * 4;
-      const bob = Math.sin(t * 0.0013 + i * 1.1) * 1.2;
-      const hgt = 12 + ((i * 5) % 4) * 1.4;
-      const y = GROUND - 13 + bob;
-      ctx.fillStyle = i % 2 ? "rgba(38,24,40,0.75)" : "rgba(30,19,32,0.75)";
-      ctx.beginPath();
-      ctx.moveTo(x - 4, y);
-      ctx.quadraticCurveTo(x - 3.6, y - hgt * 0.6, x, y - hgt * 0.64);
-      ctx.quadraticCurveTo(x + 3.6, y - hgt * 0.6, x + 4, y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x, y - hgt * 0.78, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const TONES = ["#3b2434", "#2c1b2b", "#4a2c33", "#33203a", "#57333a"];
     for (let i = 0; i < 54; i++) {
       const x = 18 + i * 10.6 + Math.sin(i * 1.7) * 3;
-      const cheer = Math.sin(t * 0.0021 + i * 1.7);
-      const bob = Math.sin(t * 0.0016 + i * 0.9) * (1.6 + (cheer > 0.6 ? 2.2 : 0));
-      const hgt = 17 + ((i * 7) % 5) * 2.4;
+      const bob = Math.sin(t * 0.0016 + i * 0.9) * 1.6;
+      const hgt = 17 + ((i * 7) % 5) * 1.8;
       const y = GROUND - 4 + bob;
-      ctx.fillStyle = TONES[(i * 3) % TONES.length];
+      ctx.fillStyle = i % 3 === 0 ? "#2b1a26" : "#241521";
       ctx.beginPath();
-      ctx.moveTo(x - 4.8, y);
+      ctx.moveTo(x - 4.6, y);
       ctx.quadraticCurveTo(x - 4.2, y - hgt * 0.62, x, y - hgt * 0.66);
-      ctx.quadraticCurveTo(x + 4.2, y - hgt * 0.62, x + 4.8, y);
+      ctx.quadraticCurveTo(x + 4.2, y - hgt * 0.62, x + 4.6, y);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(x + Math.sin(i * 2.1) * 0.7, y - hgt * 0.8, 3.2, 0, Math.PI * 2);
+      ctx.arc(x + Math.sin(i * 2.1) * 0.7, y - hgt * 0.8, 3.1, 0, Math.PI * 2);
       ctx.fill();
-      if (cheer > 0.75) {
-        ctx.strokeStyle = TONES[(i * 3) % TONES.length];
-        ctx.lineWidth = 2;
-        ctx.lineCap = "round";
+      if (i % 6 === 0) {
+        ctx.strokeStyle = "rgba(255,168,104,0.34)";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(x + 4, y - hgt * 0.55);
-        ctx.lineTo(x + 5.5, y - hgt * 0.95);
+        ctx.moveTo(x - 4.2, y - hgt * 0.5);
+        ctx.quadraticCurveTo(x, y - hgt * 0.72, x + 4.2, y - hgt * 0.5);
         ctx.stroke();
       }
-      ctx.strokeStyle = "rgba(255,180,110,0.40)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(x - 4.4, y - hgt * 0.46);
-      ctx.quadraticCurveTo(x, y - hgt * 0.72, x + 4.4, y - hgt * 0.46);
-      ctx.stroke();
     }
     ctx.restore();
   }
@@ -1077,20 +1064,6 @@
   function drawBrazier(ctx, x, t, seed) {
     const base = GROUND + 6;
     const flick = 0.82 + Math.sin(t * 7 + seed) * 0.1 + Math.sin(t * 11.3 + seed * 2) * 0.08;
-    // بركة نور النار على الرمل
-    const pool = ctx.createRadialGradient(x, base, 6, x, base, 165 * flick);
-    pool.addColorStop(0, "rgba(255,176,96,0.26)");
-    pool.addColorStop(0.45, "rgba(255,140,60,0.10)");
-    pool.addColorStop(1, "rgba(255,120,40,0)");
-    ctx.save();
-    ctx.translate(x, base);
-    ctx.scale(1, 0.36);
-    ctx.translate(-x, -base);
-    ctx.fillStyle = pool;
-    ctx.beginPath();
-    ctx.arc(x, base, 165 * flick, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
     const g = ctx.createRadialGradient(x, base - 46, 4, x, base - 46, 96 * flick);
     g.addColorStop(0, "rgba(255,196,120,0.5)");
     g.addColorStop(0.4, "rgba(255,140,60,0.18)");
@@ -1221,6 +1194,28 @@
       x.quadraticCurveTo(bx + s2 * 0.4, by - s2 * 0.6, bx + s2, by);
       x.stroke();
     }
+
+    // sun shafts: five soft wedges fanning down from the disc
+    x.save();
+    x.globalCompositeOperation = "screen";
+    for (let i = 0; i < 5; i++) {
+      const spread = -0.5 + i * 0.25;
+      const len = cssH * 0.95;
+      const a0 = Math.PI / 2 + spread - 0.055;
+      const a1 = Math.PI / 2 + spread + 0.055;
+      const rg = x.createRadialGradient(sunX, sunY, sunR * 0.6, sunX, sunY, len);
+      rg.addColorStop(0, "rgba(255,214,158,0.20)");
+      rg.addColorStop(0.45, "rgba(255,186,120,0.07)");
+      rg.addColorStop(1, "rgba(255,170,110,0)");
+      x.fillStyle = rg;
+      x.beginPath();
+      x.moveTo(sunX, sunY);
+      x.lineTo(sunX + Math.cos(a0) * len, sunY + Math.sin(a0) * len);
+      x.lineTo(sunX + Math.cos(a1) * len, sunY + Math.sin(a1) * len);
+      x.closePath();
+      x.fill();
+    }
+    x.restore();
 
     // ---- distant city ----
     const cityBase = wallTop + 2 * u;
@@ -1466,10 +1461,10 @@
   ];
   var COUNTER = { w: 104, a: 76, r: 226, dmg: 23, kb: 206, hs: 195 };
   var TWIN_LOOK = {
-    body: "#1d3140",
-    bodyDark: "#0f1c26",
-    bodyLight: "#3d657b",
-    rim: "#8df0d2",
+    body: "#1d3a48",
+    bodyDark: "#0d1d26",
+    bodyLight: "#3f7e94",
+    rim: "#a8fbe2",
     accent: "#1f5a52",
     eye: "#9dffe4",
     bulk: 0.94,
@@ -1480,10 +1475,10 @@
     slashEdge: true
   };
   var WARDEN_LOOK = {
-    body: "#2e2421",
-    bodyDark: "#171010",
-    bodyLight: "#5e483b",
-    rim: "#e8b45a",
+    body: "#35251a",
+    bodyDark: "#1a110b",
+    bodyLight: "#7a4e2a",
+    rim: "#f6c86f",
     accent: "#4a1a16",
     eye: "#ff8a4a",
     bulk: 1.42,
@@ -1491,9 +1486,30 @@
     hood: false,
     cape: true
   };
+  var BOSS_LOOK = {
+    body: "#2c1430",
+    bodyDark: "#150a18",
+    bodyLight: "#6b2350",
+    rim: "#ff8fa2",
+    accent: "#7a1436",
+    eye: "#ff5a72",
+    bulk: 1.16,
+    weapon: "saber",
+    hood: true,
+    cape: true,
+    scarf: true,
+    slashEdge: true
+  };
+  var ARENAS = [
+    null,
+    { a: "rgba(12,70,86,0.62)", b: "rgba(6,24,42,0.6)", dark: 0.2 },
+    { a: "rgba(140,84,26,0.5)", b: "rgba(64,30,12,0.55)", dark: 0.1 },
+    { a: "rgba(110,8,44,0.6)", b: "rgba(26,4,20,0.62)", dark: 0.22 }
+  ];
   var FOES = [
     {
       id: "axe",
+      arena: 0,
       hint: "\u0627\u0644\u062C\u0627\u064A \u0623\u0633\u0631\u0639 \u0648\u0623\u062E\u0641\u0651\u060C \u0648\u0628\u064A\u0644\u0639\u0628 \u0639\u0644\u0649 \u0625\u0646\u0643 \u062A\u0633\u062A\u0639\u062C\u0644.",
       name: "\u062D\u0627\u0645\u0644 \u0627\u0644\u0641\u0623\u0633",
       hp: 150,
@@ -1508,6 +1524,7 @@
     },
     {
       id: "twin",
+      arena: 1,
       hint: "\u0627\u0644\u062C\u0627\u064A \u062A\u0642\u064A\u0644 \u0648\u0628\u064A\u062D\u0645\u064A \u0646\u0641\u0633\u0647. \u0627\u0644\u0636\u0631\u0628 \u0639\u0644\u0649 \u0635\u062F\u0647 \u0645\u0634 \u0628\u064A\u0646\u0641\u0639\u060C \u0644\u0627\u0632\u0645 \u0635\u062F.",
       name: "\u0627\u0644\u062A\u0648\u0623\u0645",
       hp: 118,
@@ -1522,6 +1539,7 @@
     },
     {
       id: "warden",
+      arena: 2,
       name: "\u0627\u0644\u062D\u0627\u0631\u0633",
       hp: 156,
       look: WARDEN_LOOK,
@@ -1533,6 +1551,21 @@
         punish: { w: 260, a: 90, r: 430, dmg: 18, kb: 205, hs: 155, armor: true }
       },
       ai: { want: 112, walk: 0.5, cool: [620, 980], block: 0, guard: 340, heavy: 0.42, wakeUp: false, chain: 0, retreat: 0, punish: true, counter: 0.6, set: true, setDur: 700, setCool: 1900, superArmor: true }
+    },
+    {
+      id: "shadow",
+      arena: 3,
+      hint: "\u0622\u062E\u0631 \u062E\u0635\u0645: \u0633\u064A\u0641 \u0623\u0637\u0648\u0644\u060C \u0648\u0628\u064A\u0639\u0627\u0642\u0628 \u0643\u0644 \u063A\u0644\u0637\u0629. \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0636\u0631\u0628\u0629 \u0648\u0635\u062F\u0651\u0647\u0627.",
+      name: "\u0638\u0644 \u0627\u0644\u062D\u0644\u0628\u0629",
+      hp: 132,
+      look: BOSS_LOOK,
+      scale: 1.04,
+      moves: {
+        light: { w: 210, a: 64, r: 300, dmg: 9, kb: 88, hs: 76 },
+        heavy: { w: 380, a: 84, r: 470, dmg: 16, kb: 190, hs: 140, armor: true },
+        jab: { w: 140, a: 58, r: 380, dmg: 7, kb: 70, hs: 64 }
+      },
+      ai: { want: 96, walk: 0.95, cool: [240, 460], block: 0.18, guard: 620, heavy: 0.18, wakeUp: true, chain: 2, retreat: 220, punish: true, counter: 0.45 }
     }
   ];
   var FLASH_LOOK = (l) => ({
@@ -1678,7 +1711,32 @@
       this.canvas.style.width = cssW + "px";
       this.canvas.style.height = cssH + "px";
       this.bg = paintScene(cssW, cssH, this.z, this.groundY, dpr);
+      this.applyArena();
       this.render();
+    }
+    applyArena() {
+      this.arena = (this.foe && this.foe.arena) || 0;
+      const t = ARENAS[this.arena];
+      if (!t || !this.bg) {
+        this.bgDraw = this.bg;
+        return;
+      }
+      const c = document.createElement("canvas");
+      c.width = this.bg.width;
+      c.height = this.bg.height;
+      const g = c.getContext("2d");
+      g.drawImage(this.bg, 0, 0);
+      g.globalCompositeOperation = "overlay";
+      const lg = g.createLinearGradient(0, 0, 0, c.height);
+      lg.addColorStop(0, t.a);
+      lg.addColorStop(1, t.b);
+      g.fillStyle = lg;
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = "multiply";
+      g.fillStyle = `rgba(20,8,24,${t.dark})`;
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = "source-over";
+      this.bgDraw = c;
     }
     start() {
       this.last = 0;
@@ -1722,6 +1780,7 @@
       this.particles = [];
       this.phase = "fight";
       this.resetFeel();
+      this.applyArena();
       this.sfx.ensure();
       this.sfx.swell(true);
       this.pushHud();
@@ -1740,6 +1799,7 @@
       this.particles = [];
       this.phase = "fight";
       this.resetFeel();
+      this.applyArena();
       this.sfx.ensure();
       this.sfx.swell(true);
       this.pushHud();
@@ -1808,6 +1868,7 @@
           p.combo = 0;
           const dir = this.move !== 0 ? Math.sign(this.move) : -p.face;
           p.vx = dir * (incoming ? 250 : 366);
+          this.dust(p.x, GROUND - 2, 7, 1);
           if (incoming) this.perfectDodge();
           else this.sfx.dodge(false);
         }
@@ -1996,6 +2057,7 @@
           if (f.stT >= f.stDur) {
             f.st = "idle";
             f.vx *= 0.2;
+            this.dust(f.x, GROUND - 2, 6, 0.85);
           }
           break;
         default:
@@ -2490,7 +2552,8 @@
       const si = 1 + punch;
       const ax = this.cssW / 2;
       const ay = this.groundY;
-      if (this.bg) ctx.drawImage(this.bg, ax - ax * si + kickX, ay - ay * si + kickY, this.cssW * si, this.cssH * si);
+      const bgImg = this.bgDraw || this.bg;
+      if (bgImg) ctx.drawImage(bgImg, ax - ax * si + kickX, ay - ay * si + kickY, this.cssW * si, this.cssH * si);
       const lx = this.cssW / 2 + kickX + (396 - 300) * k;
       const ly = this.groundY + kickY + 16 * k;
       const lr = 260 * k;
@@ -2502,12 +2565,6 @@
       ctx.fillStyle = sunPool;
       ctx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
       ctx.globalCompositeOperation = "source-over";
-      const hz = ctx.createLinearGradient(0, this.groundY - 165, 0, this.groundY + 6);
-      hz.addColorStop(0, "rgba(255,150,110,0)");
-      hz.addColorStop(0.62, "rgba(255,152,112,0.17)");
-      hz.addColorStop(1, "rgba(255,160,112,0.05)");
-      ctx.fillStyle = hz;
-      ctx.fillRect(0, this.groundY - 165, this.cssW, 175);
       const ox = this.cssW / 2 + kickX - 300 * k;
       const oy = this.groundY + kickY - GROUND * k;
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
@@ -2526,18 +2583,6 @@
       drawCastShadow(ctx, this.enemy.x, GROUND + 3, 38 * S * (this.enemy.scale || 1), 230, 1);
       drawShadow(ctx, this.player.x, GROUND + 2, 34 * S, 1);
       drawShadow(ctx, this.enemy.x, GROUND + 2, 40 * S * (this.enemy.scale || 1), 1);
-      // ضوء دافي راجع من الأرض على الرجلين
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      for (const f of [{ x: this.player.x, w: 58 * S }, { x: this.enemy.x, w: 66 * S * (this.enemy.scale || 1) }]) {
-        const bg = ctx.createRadialGradient(f.x, GROUND + 6, 2, f.x, GROUND + 6, f.w);
-        bg.addColorStop(0, "rgba(255,186,120,0.16)");
-        bg.addColorStop(0.55, "rgba(255,160,96,0.06)");
-        bg.addColorStop(1, "rgba(255,150,80,0)");
-        ctx.fillStyle = bg;
-        ctx.fillRect(f.x - f.w, GROUND + 6 - f.w, f.w * 2, f.w * 2);
-      }
-      ctx.restore();
       ctx.save();
       ctx.translate(this.player.x, GROUND + 2);
       ctx.scale(S, S);
@@ -2562,19 +2607,6 @@
         this.drawF(this.enemy, ctx);
       }
       this.drawParticles(ctx);
-      for (const f of [{ x: this.player.x, w: 30 * S }, { x: this.enemy.x, w: 34 * S * (this.enemy.scale || 1) }]) {
-        for (let i = 0; i < 4; i++) {
-          const ph = ((this.t * 0.00045) + i * 0.27) % 1;
-          const a = (1 - ph) * 0.20;
-          const dx2 = Math.sin(i * 2.4 + this.t * 0.0016) * f.w * 0.5;
-          const px2 = f.x + dx2 + ph * f.w * 0.9;
-          const py2 = GROUND + 5 - ph * 13;
-          ctx.fillStyle = `rgba(255,214,168,${a})`;
-          ctx.beginPath();
-          ctx.arc(px2, py2, 4.5 + ph * 10, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
       drawEmbers(ctx, this.t);
       if (this.flashT > 0 && this.flashSpot) {
         const a = this.flashT / 74;
