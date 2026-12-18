@@ -223,7 +223,7 @@
     slashEdge: true
   };
   var ENEMY_LOOK = {
-    body: "#241821",
+    body: "#2E1F29",
     bodyDark: "#120a10",
     bodyLight: "#5b322e",
     rim: "#c98f5e",
@@ -2600,6 +2600,7 @@
       }
       const enemyFirst = this.player.st === "swing" || this.player.st === "windup";
       if (enemyFirst) {
+      this.drawGroundMarks && this.drawGroundMarks(ctx);
         this.drawF(this.enemy, ctx);
         this.drawF(this.player, ctx);
       } else {
@@ -2685,6 +2686,35 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W2, H2);
       }
+    }
+    drawGroundMarks(ctx) {
+      // moonlight pool under the player, hard shadow under the enemy: light decides who is the hero
+      const S2 = S;
+      const pool = (f, light) => {
+        const rx = (light ? 108 : 70) * S2 * (f.scale || 1);
+        const ry = (light ? 15 : 11) * S2 * (f.scale || 1);
+        const g2 = ctx.createRadialGradient(f.x, GROUND, 2, f.x, GROUND, rx);
+        if (light) {
+          g2.addColorStop(0, "rgba(255,253,240,0.60)");
+          g2.addColorStop(0.45, "rgba(255,244,214,0.20)");
+          g2.addColorStop(1, "rgba(255,244,214,0)");
+        } else {
+          g2.addColorStop(0, "rgba(10,4,12,0.62)");
+          g2.addColorStop(0.6, "rgba(10,4,12,0.28)");
+          g2.addColorStop(1, "rgba(10,4,12,0)");
+        }
+        ctx.save();
+        ctx.translate(f.x, GROUND);
+        ctx.scale(1, ry / rx);
+        ctx.translate(-f.x, -GROUND);
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(f.x, GROUND, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      if (this.player) pool(this.player, true);
+      if (this.enemy) pool(this.enemy, false);
     }
     drawF(f, ctx) {
       const pose = this.poseOf(f);
