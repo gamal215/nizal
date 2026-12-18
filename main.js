@@ -209,12 +209,12 @@
     })
   };
   var PLAYER_LOOK = {
-    body: "#2b2038",
-    bodyDark: "#170f22",
-    bodyLight: "#6a4a72",
-    rim: "#ffe6a4",
-    accent: "#b03a4e",
-    eye: "#ffd27a",
+    body: "#F85080",
+    bodyDark: "#7A1236",
+    bodyLight: "#FFB3C9",
+    rim: "#F81858",
+    accent: "#F81858",
+    eye: "#F2FA3D",
     bulk: 1,
     weapon: "saber",
     hood: true,
@@ -223,12 +223,12 @@
     slashEdge: true
   };
   var ENEMY_LOOK = {
-    body: "#33222c",
-    bodyDark: "#1a1016",
-    bodyLight: "#77403a",
-    rim: "#ffc684",
-    accent: "#5d1f28",
-    eye: "#ff6a4a",
+    body: "#283E44",
+    bodyDark: "#0B191D",
+    bodyLight: "#4E6A72",
+    rim: "#ECE8C6",
+    accent: "#184864",
+    eye: "#FAF9FB",
     bulk: 1.3,
     weapon: "axe",
     hood: false,
@@ -409,8 +409,8 @@
       const by = hy + sa * L;
       const steel = ctx.createLinearGradient(hx - nx * 4, hy - ny * 4, hx + ca * L + nx * (4 + curve), hy + sa * L + ny * (4 + curve));
       steel.addColorStop(0, "#8fa0b4");
-      steel.addColorStop(0.3, "#e9f2f9");
-      steel.addColorStop(0.58, "#ffffff");
+      steel.addColorStop(0.3, "#FAF9FB");
+      steel.addColorStop(0.58, "#FAF9FB");
       steel.addColorStop(1, "#aebecd");
       ctx.fillStyle = steel;
       ctx.beginPath();
@@ -429,7 +429,7 @@
       );
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "#fff6e2";
+      ctx.strokeStyle = "#ECE8C6";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(hx + ca * 8 + nx * 3.4, hy + sa * 8 + ny * 3.4);
@@ -442,12 +442,12 @@
       ctx.stroke();
       ctx.save();
       ctx.globalAlpha = 0.9;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#FAF9FB";
       ctx.beginPath();
       ctx.arc(bx + nx * curve, by + ny * curve, 2.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      ctx.strokeStyle = "#d7ac53";
+      ctx.strokeStyle = "#B17337";
       ctx.lineWidth = 4.4;
       ctx.beginPath();
       ctx.moveTo(hx - nx * 6.5, hy - ny * 6.5);
@@ -502,7 +502,7 @@
       ctx.quadraticCurveTo(P(-4, 10).x, P(-4, 10).y, eyeBottom.x, eyeBottom.y);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "#fff6e2";
+      ctx.strokeStyle = "#ECE8C6";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(hornTop.x, hornTop.y);
@@ -685,8 +685,8 @@
     ctx.lineWidth = 3.4;
     ctx.stroke();
     const g = ctx.createLinearGradient(0, -90, -len, -58);
-    g.addColorStop(0, "#ffe0a0");
-    g.addColorStop(0.5, "#e8a94e");
+    g.addColorStop(0, "#ECE8C6");
+    g.addColorStop(0.5, "#B17337");
     g.addColorStop(1, "#b8503a");
     ctx.fillStyle = g;
     ctx.fill();
@@ -751,7 +751,7 @@
       const y = GROUND - 10 - ph * 118;
       const a = (1 - ph) * (0.55 + Math.sin(i * 1.7) * 0.2);
       ctx.globalAlpha = Math.max(0, a);
-      ctx.fillStyle = i % 3 === 0 ? "#ffe6b0" : "#ff9a4a";
+      ctx.fillStyle = i % 3 === 0 ? "#FAF9FB" : "#F85080";
       ctx.beginPath();
       ctx.arc(x, y, 1.1 + (1 - ph) * 1.5, 0, Math.PI * 2);
       ctx.fill();
@@ -762,7 +762,7 @@
     const par = (camX - W / 2) * 0.1;
     ctx.save();
     ctx.translate(par, 0);
-    ctx.fillStyle = "#120b15";
+    ctx.fillStyle = "#050201";
     ctx.beginPath();
     ctx.moveTo(-60, H + 60);
     ctx.lineTo(-60, 392);
@@ -783,7 +783,7 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#120b15";
+    ctx.fillStyle = "#050201";
     ctx.fillRect(-46, 306, 15, 92);
     ctx.fillRect(586, 318, 13, 80);
     ctx.globalAlpha = 0.5;
@@ -806,18 +806,18 @@
       const up = x.createLinearGradient(0, 0, 0, top);
       up.addColorStop(0, "#100a1a");
       up.addColorStop(0.55, "#1b1229");
-      up.addColorStop(1, "#241a33");
+      up.addColorStop(1, "#07253F");
       x.fillStyle = up;
       x.fillRect(0, 0, W, top);
       const haze2 = x.createRadialGradient(SUN.x, SUN.y, 60, SUN.x, SUN.y, 210 + top);
-      haze2.addColorStop(0, "rgba(255,150,90,0.16)");
-      haze2.addColorStop(1, "rgba(255,120,70,0)");
+      haze2.addColorStop(0, "rgba(24,72,100,0.24)");
+      haze2.addColorStop(1, "rgba(5,2,1,0)");
       x.fillStyle = haze2;
       x.fillRect(0, 0, W, top);
     }
     x.save();
     x.translate(0, top);
-    const bands = ["#241a33", "#3a2140", "#5a2c44", "#8a3c40", "#b8523c", "#d9703a", "#f09a52", "#ffc98c"];
+    const bands = ["#050201", "#050201", "#061019", "#07253F", "#0B191D", "#122630", "#1B3540", "#283E44"];
     const bandY = [0, 40, 86, 132, 178, 222, 262, 300];
     for (let i = 0; i < bands.length; i++) {
       const y0 = bandY[i], y1 = i + 1 < bands.length ? bandY[i + 1] : 330;
@@ -825,16 +825,16 @@
       x.fillRect(0, y0, W, y1 - y0);
     }
     const glow = x.createRadialGradient(SUN.x, SUN.y, 2, SUN.x, SUN.y, 210);
-    glow.addColorStop(0, "rgba(255,238,190,0.95)");
-    glow.addColorStop(0.12, "rgba(255,206,130,0.55)");
-    glow.addColorStop(0.38, "rgba(255,150,80,0.22)");
-    glow.addColorStop(1, "rgba(255,120,70,0)");
+    glow.addColorStop(0, "rgba(233,242,249,0.95)");
+    glow.addColorStop(0.12, "rgba(184,214,230,0.50)");
+    glow.addColorStop(0.38, "rgba(24,72,100,0.38)");
+    glow.addColorStop(1, "rgba(5,2,1,0)");
     x.fillStyle = glow;
     x.fillRect(0, 0, W, 340);
     const disc = x.createRadialGradient(SUN.x - 8, SUN.y - 8, 2, SUN.x, SUN.y, SUN.r);
-    disc.addColorStop(0, "#fffdf2");
-    disc.addColorStop(0.6, "#ffeab0");
-    disc.addColorStop(1, "#ffcf86");
+    disc.addColorStop(0, "#ECE8C6");
+    disc.addColorStop(0.6, "#FAF9FB");
+    disc.addColorStop(1, "#D69F6B");
     x.fillStyle = disc;
     x.beginPath();
     x.arc(SUN.x, SUN.y, SUN.r, 0, Math.PI * 2);
@@ -843,9 +843,9 @@
     for (let i = 0; i < 5; i++) {
       const yy = 70 + i * 34;
       const gg = x.createLinearGradient(0, yy, 0, yy + 12);
-      gg.addColorStop(0, "rgba(255,170,120,0)");
+      gg.addColorStop(0, "rgba(214,159,107,0)");
       gg.addColorStop(0.5, `rgba(255,190,150,${0.16 - i * 0.02})`);
-      gg.addColorStop(1, "rgba(255,170,120,0)");
+      gg.addColorStop(1, "rgba(214,159,107,0)");
       x.fillStyle = gg;
       x.beginPath();
       x.ellipse(140 + i * 96, yy, 190 - i * 18, 7, 0, 0, Math.PI * 2);
@@ -898,11 +898,11 @@
       x.fillRect(dx - 1, dy - dr - 12, 2, 12);
     }
     const haze = x.createLinearGradient(0, 250, 0, 322);
-    haze.addColorStop(0, "rgba(255,160,100,0)");
-    haze.addColorStop(1, "rgba(255,176,110,0.55)");
+    haze.addColorStop(0, "rgba(214,159,107,0)");
+    haze.addColorStop(1, "rgba(214,159,107,0.42)");
     x.fillStyle = haze;
     x.fillRect(0, 250, W, 72);
-    x.fillStyle = "#38202e";
+    x.fillStyle = "#0B191D";
     const arch = (cx, base, w, h) => {
       x.beginPath();
       x.moveTo(cx - w / 2, base);
@@ -923,11 +923,11 @@
     x.fillRect(244, 250, 13, 72);
     x.fillRect(240, 244, 21, 8);
     const wall = x.createLinearGradient(0, 316, 0, 348);
-    wall.addColorStop(0, "#5c3a38");
-    wall.addColorStop(1, "#33202a");
+    wall.addColorStop(0, "#283E44");
+    wall.addColorStop(1, "#0B191D");
     x.fillStyle = wall;
     x.fillRect(0, 316, W, 26);
-    x.fillStyle = "rgba(255,214,150,0.55)";
+    x.fillStyle = "rgba(214,159,107,0.55)";
     x.fillRect(0, 315, W, 2.2);
     x.strokeStyle = "rgba(20,10,18,0.35)";
     x.lineWidth = 1;
@@ -938,15 +938,15 @@
       x.stroke();
     }
     const floor = x.createLinearGradient(0, 340, 0, H);
-    floor.addColorStop(0, "#8a5741");
-    floor.addColorStop(0.25, "#6b4038");
-    floor.addColorStop(1, "#241722");
+    floor.addColorStop(0, "#B17337");
+    floor.addColorStop(0.25, "#905425");
+    floor.addColorStop(1, "#0B191D");
     x.fillStyle = floor;
     x.fillRect(0, 340, W, H - 340);
     const pool = x.createRadialGradient(392, 344, 10, 392, 344, 300);
-    pool.addColorStop(0, "rgba(255,196,130,0.5)");
-    pool.addColorStop(0.45, "rgba(255,160,100,0.16)");
-    pool.addColorStop(1, "rgba(255,140,90,0)");
+    pool.addColorStop(0, "rgba(214,159,107,0.45)");
+    pool.addColorStop(0.45, "rgba(214,159,107,0.18)");
+    pool.addColorStop(1, "rgba(5,2,1,0)");
     x.fillStyle = pool;
     x.fillRect(0, 336, W, H - 336);
     x.strokeStyle = "rgba(24,12,20,0.22)";
@@ -985,7 +985,7 @@
     cyp(612, 232, 26);
     if (bot > 0) {
       const down = x.createLinearGradient(0, H, 0, H + bot);
-      down.addColorStop(0, "#241722");
+      down.addColorStop(0, "#0B191D");
       down.addColorStop(0.55, "#180f18");
       down.addColorStop(1, "#0d0810");
       x.fillStyle = down;
@@ -1067,7 +1067,7 @@
     const g = ctx.createRadialGradient(x, base - 46, 4, x, base - 46, 96 * flick);
     g.addColorStop(0, "rgba(255,196,120,0.5)");
     g.addColorStop(0.4, "rgba(255,140,60,0.18)");
-    g.addColorStop(1, "rgba(255,120,50,0)");
+    g.addColorStop(1, "rgba(5,2,1,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, base - 46, 96 * flick, 0, Math.PI * 2);
@@ -1123,18 +1123,13 @@
 
     // ---- sky ----
     const sky = x.createLinearGradient(0, 0, 0, gY + 4);
-    sky.addColorStop(0, "#100a1e");
-    sky.addColorStop(0.1, "#160e26");
-    sky.addColorStop(0.2, "#1f1230");
-    sky.addColorStop(0.3, "#2b1638");
-    sky.addColorStop(0.4, "#3a1c3f");
-    sky.addColorStop(0.5, "#4e2245");
-    sky.addColorStop(0.6, "#662a45");
-    sky.addColorStop(0.7, "#833343");
-    sky.addColorStop(0.79, "#a7433e");
-    sky.addColorStop(0.87, "#c95a3c");
-    sky.addColorStop(0.94, "#e6803f");
-    sky.addColorStop(1, "#f7ae62");
+    sky.addColorStop(0, "#050201");
+    sky.addColorStop(0.35, "#050201");
+    sky.addColorStop(0.55, "#061019");
+    sky.addColorStop(0.72, "#07253F");
+    sky.addColorStop(0.86, "#0B191D");
+    sky.addColorStop(0.95, "#122630");
+    sky.addColorStop(1, "#1B3540");
     x.fillStyle = sky;
     x.fillRect(0, 0, cssW, gY + 4);
 
@@ -1154,15 +1149,15 @@
     const sunY = gY - 232 * u;
     const sunR = 44 * u;
     const haze = x.createRadialGradient(sunX, sunY, 4, sunX, sunY, 240 * u);
-    haze.addColorStop(0, "rgba(255,196,120,0.42)");
-    haze.addColorStop(0.3, "rgba(255,150,88,0.16)");
-    haze.addColorStop(1, "rgba(255,120,70,0)");
+    haze.addColorStop(0, "rgba(184,214,230,0.30)");
+    haze.addColorStop(0.3, "rgba(24,72,100,0.18)");
+    haze.addColorStop(1, "rgba(5,2,1,0)");
     x.fillStyle = haze;
     x.fillRect(0, 0, cssW, gY);
     const disc = x.createRadialGradient(sunX - 8, sunY - 8, 2, sunX, sunY, sunR);
-    disc.addColorStop(0, "#fffdf0");
-    disc.addColorStop(0.55, "#ffe8a8");
-    disc.addColorStop(1, "#ffc37a");
+    disc.addColorStop(0, "#ECE8C6");
+    disc.addColorStop(0.55, "#FAF9FB");
+    disc.addColorStop(1, "#184864");
     x.fillStyle = disc;
     x.beginPath();
     x.arc(sunX, sunY, sunR, 0, Math.PI * 2);
@@ -1172,9 +1167,9 @@
     for (let i = 0; i < 6; i++) {
       const yy = sunY - 120 * u + i * 46 * u;
       const gg = x.createLinearGradient(0, yy, 0, yy + 11 * u);
-      gg.addColorStop(0, "rgba(255,170,120,0)");
-      gg.addColorStop(0.5, `rgba(255,196,152,${0.16 - i * 0.017})`);
-      gg.addColorStop(1, "rgba(255,170,120,0)");
+      gg.addColorStop(0, "rgba(214,159,107,0)");
+      gg.addColorStop(0.5, `rgba(184,214,230,${0.14 - i * 0.017})`);
+      gg.addColorStop(1, "rgba(214,159,107,0)");
       x.fillStyle = gg;
       x.beginPath();
       x.ellipse(midX + Math.sin(i * 2.1) * cssW * 0.3, yy, cssW * (0.34 - i * 0.03), 5.5 * u, 0, 0, Math.PI * 2);
@@ -1204,9 +1199,9 @@
       const a0 = Math.PI / 2 + spread - 0.055;
       const a1 = Math.PI / 2 + spread + 0.055;
       const rg = x.createRadialGradient(sunX, sunY, sunR * 0.6, sunX, sunY, len);
-      rg.addColorStop(0, "rgba(255,214,158,0.20)");
-      rg.addColorStop(0.45, "rgba(255,186,120,0.07)");
-      rg.addColorStop(1, "rgba(255,170,110,0)");
+      rg.addColorStop(0, "rgba(184,214,230,0.16)");
+      rg.addColorStop(0.45, "rgba(24,72,100,0.07)");
+      rg.addColorStop(1, "rgba(214,159,107,0)");
       x.fillStyle = rg;
       x.beginPath();
       x.moveTo(sunX, sunY);
@@ -1248,18 +1243,18 @@
     }
     // city haze
     const ch = x.createLinearGradient(0, cityBase - 70 * u, 0, cityBase);
-    ch.addColorStop(0, "rgba(255,160,100,0)");
+    ch.addColorStop(0, "rgba(214,159,107,0)");
     ch.addColorStop(1, "rgba(255,176,110,0.5)");
     x.fillStyle = ch;
     x.fillRect(0, cityBase - 70 * u, cssW, 70 * u);
 
     // ---- arena wall + arches behind the ringside crowd ----
     const wall = x.createLinearGradient(0, wallTop, 0, wallBase);
-    wall.addColorStop(0, "#5c3a38");
+    wall.addColorStop(0, "#283E44");
     wall.addColorStop(1, "#2f1c26");
     x.fillStyle = wall;
     x.fillRect(0, wallTop, cssW, wallBase - wallTop);
-    x.fillStyle = "#38202e";
+    x.fillStyle = "#0B191D";
     const arch = (ax2, w, h) => {
       x.beginPath();
       x.moveTo(ax2 - w / 2, wallBase);
@@ -1295,7 +1290,7 @@
     const pool = x.createRadialGradient(midX, gY + 4 * u, 6, midX, gY + 4 * u, cssW * 0.68);
     pool.addColorStop(0, "rgba(255,196,130,0.52)");
     pool.addColorStop(0.42, "rgba(255,160,100,0.17)");
-    pool.addColorStop(1, "rgba(255,140,90,0)");
+    pool.addColorStop(1, "rgba(5,2,1,0)");
     x.fillStyle = pool;
     x.fillRect(0, gY - 6 * u, cssW, floorH + 6 * u);
     // perspective: horizontal bands
@@ -1401,7 +1396,7 @@
     x.fillRect(0, parTop, cssW, 2);
     const lip = x.createLinearGradient(0, parTop, 0, parTop + 10);
     lip.addColorStop(0, "rgba(255,216,168,0.55)");
-    lip.addColorStop(1, "rgba(255,170,110,0)");
+    lip.addColorStop(1, "rgba(214,159,107,0)");
     x.fillStyle = lip;
     x.fillRect(0, parTop, cssW, 10);
     x.fillStyle = "rgba(255,226,176,0.95)";
@@ -1478,9 +1473,9 @@
     body: "#35251a",
     bodyDark: "#1a110b",
     bodyLight: "#7a4e2a",
-    rim: "#f6c86f",
+    rim: "#D69F6B",
     accent: "#4a1a16",
-    eye: "#ff8a4a",
+    eye: "#F85080",
     bulk: 1.42,
     weapon: "axe",
     hood: false,
@@ -1490,9 +1485,9 @@
     body: "#2c1430",
     bodyDark: "#150a18",
     bodyLight: "#6b2350",
-    rim: "#ff8fa2",
+    rim: "#F85080",
     accent: "#7a1436",
-    eye: "#ff5a72",
+    eye: "#F85080",
     bulk: 1.16,
     weapon: "saber",
     hood: true,
@@ -1570,30 +1565,30 @@
   ];
   var FLASH_LOOK = (l) => ({
     ...l,
-    body: "#ffffff",
-    bodyDark: "#ffffff",
-    bodyLight: "#ffffff",
-    rim: "#ffffff",
-    accent: "#ffffff",
-    eye: "#ffffff"
+    body: "#FAF9FB",
+    bodyDark: "#FAF9FB",
+    bodyLight: "#FAF9FB",
+    rim: "#FAF9FB",
+    accent: "#FAF9FB",
+    eye: "#FAF9FB"
   });
   var OUTLINE_LOOK = (l) => ({
     ...l,
-    body: "#1b1018",
-    bodyDark: "#1b1018",
-    bodyLight: "#1b1018",
-    rim: "#1b1018",
-    accent: "#1b1018",
-    eye: "#1b1018"
+    body: "#050201",
+    bodyDark: "#050201",
+    bodyLight: "#050201",
+    rim: "#050201",
+    accent: "#050201",
+    eye: "#050201"
   });
   var GHOST_LOOK = (l) => ({
     ...l,
     body: "#8fe4ff",
     bodyDark: "#4fa8cf",
-    bodyLight: "#d6f8ff",
-    rim: "#f2ffff",
+    bodyLight: "#FAF9FB",
+    rim: "#FAF9FB",
     accent: "#a9ecff",
-    eye: "#ffffff"
+    eye: "#FAF9FB"
   });
   var mk = (x, face, isEnemy, foe) => ({
     x,
@@ -1892,9 +1887,9 @@
       this.whiteT = 60;
       this.sfx.dodge(true);
       for (let i = 0; i < 12; i++) {
-        this.particles.push({ x: p.x + rnd(-10, 10), y: GROUND - rnd(16, 118) * S, vx: rnd(-60, 60), vy: rnd(-40, 12), life: rnd(200, 420), max: 420, size: rnd(1.4, 3), col: "#c8f4ff", grav: 90, kind: "spark" });
+        this.particles.push({ x: p.x + rnd(-10, 10), y: GROUND - rnd(16, 118) * S, vx: rnd(-60, 60), vy: rnd(-40, 12), life: rnd(200, 420), max: 420, size: rnd(1.4, 3), col: "#FAF9FB", grav: 90, kind: "spark" });
       }
-      this.particles.push({ x: p.x, y: GROUND - 74 * S, vx: 0, vy: 0, life: 380, max: 380, size: 10, col: "#e2fbff", grav: 0, kind: "ring" });
+      this.particles.push({ x: p.x, y: GROUND - 74 * S, vx: 0, vy: 0, life: 380, max: 380, size: 10, col: "#FAF9FB", grav: 0, kind: "ring" });
       this.afterimages(p, 4);
       this.run.perfect += 1;
       if (this.onFx) this.onFx("perfect");
@@ -2237,7 +2232,7 @@
       if (armored) {
         this.sfx.clang(0.62);
         def.vx += att.face * att.hit.kb * 0.18;
-        this.sparks(contact, 10, "#ffe3b8");
+        this.sparks(contact, 10, "#FAF9FB");
         this.dust(contact.x, GROUND - 4, 4, 0.7);
         if (def.hp <= 0) this.kill(def);
         this.pushHud();
@@ -2247,7 +2242,7 @@
         // his set guard only opens to a parry: the hit rings off it and he answers
         this.sfx.clang(1.45);
         def.vx = att.face * att.hit.kb * 0.1;
-        this.sparks(contact, 15, "#ffe9b0");
+        this.sparks(contact, 15, "#FAF9FB");
         this.dust(contact.x, GROUND - 4, 4, 0.6);
         if (this.onFx) this.onFx("bounce");
         if (def.isEnemy && this.foe.moves.punish && Math.abs(this.player.x - def.x) < REACH + 44) {
@@ -2267,7 +2262,7 @@
       if (guarding) {
         this.sfx.clang(guardBreak ? 0.8 : 1.3);
         def.vx = att.face * att.hit.kb * (guardBreak ? 0.7 : 0.3);
-        this.sparks(contact, guardBreak ? 16 : 9, "#ffe9b0");
+        this.sparks(contact, guardBreak ? 16 : 9, "#FAF9FB");
         this.dust(contact.x, GROUND - 4, 4, 0.6);
         if (!guardBreak && def.isEnemy && Math.random() < (this.foe.ai.counter || 0)) {
           def.st = "block";
@@ -2287,7 +2282,7 @@
       } else if (superArmor) {
         this.sfx.hit(heavy);
         def.vx += att.face * att.hit.kb * 0.22;
-        this.sparks(contact, heavy ? 26 : 14, "#ffd9a0");
+        this.sparks(contact, heavy ? 26 : 14, "#ECE8C6");
         this.dust(contact.x, GROUND - 4, 6, 0.8);
         this.comboCount += 1;
         this.run.best = Math.max(this.run.best, this.comboCount);
@@ -2305,7 +2300,7 @@
         def.stDur = (heavy ? 300 : 172) * Math.max(0.5, 1 - 0.2 * (def.stunStack - 1));
         def.vx = att.face * att.hit.kb;
         def.trail.length = 0;
-        this.sparks(contact, heavy ? 26 : 14, "#ffd9a0");
+        this.sparks(contact, heavy ? 26 : 14, "#ECE8C6");
         this.sparks(contact, heavy ? 9 : 4, "#c0392f");
         this.dust(contact.x, GROUND - 4, heavy ? 10 : 6, 1);
         if (def.isEnemy) {
@@ -2361,8 +2356,8 @@
         att.stDur = 1400;
         att.guardCool = 1900;
       }
-      this.sparks(contact, 30, "#fff6cf");
-      this.particles.push({ x: contact.x, y: contact.y, vx: 0, vy: 0, life: 320, max: 320, size: 10, col: "#fff2c4", grav: 0, kind: "ring" });
+      this.sparks(contact, 30, "#ECE8C6");
+      this.particles.push({ x: contact.x, y: contact.y, vx: 0, vy: 0, life: 320, max: 320, size: 10, col: "#ECE8C6", grav: 0, kind: "ring" });
       this.run.parry += 1;
       if (this.onFx) this.onFx("parry");
       this.pushHud();
@@ -2417,7 +2412,7 @@
           life: rnd(280, 620),
           max: 620,
           size: rnd(3, 9) * pow * S,
-          col: "#d9a06a",
+          col: "#B17337",
           grav: -30,
           kind: "dust"
         });
@@ -2572,7 +2567,7 @@
       drawBrazier(ctx, 464, this.t, 2.3);
       for (const m of this.motes) {
         ctx.globalAlpha = 0.16 + Math.sin(m.p) * 0.07;
-        ctx.fillStyle = "#ffd9a8";
+        ctx.fillStyle = "#ECE8C6";
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.s, 0, Math.PI * 2);
         ctx.fill();
@@ -2627,7 +2622,7 @@
       const g = ctx.createRadialGradient(x, y - 26, 2, x, y - 26, 78 * fl);
       g.addColorStop(0, "rgba(255,200,126,0.46)");
       g.addColorStop(0.4, "rgba(255,142,64,0.16)");
-      g.addColorStop(1, "rgba(255,120,50,0)");
+      g.addColorStop(1, "rgba(5,2,1,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(x, y - 26, 78 * fl, 0, Math.PI * 2);
@@ -2798,7 +2793,7 @@
         ctx.lineJoin = "round";
         for (let pass = 0; pass < 2; pass++) {
           const sg = ctx.createLinearGradient(tr[0].t.x, tr[0].t.y, tr[n - 1].t.x, tr[n - 1].t.y);
-          sg.addColorStop(0, "rgba(255,214,120,0)");
+          sg.addColorStop(0, "rgba(242,250,61,0)");
           sg.addColorStop(0.45, pass === 0 ? "rgba(255,214,120,0.30)" : "rgba(255,250,232,0.55)");
           sg.addColorStop(1, pass === 0 ? "rgba(255,232,164,0.55)" : "rgba(255,255,250,0.96)");
           ctx.beginPath();
@@ -2852,7 +2847,7 @@
       ctx.lineJoin = "round";
       for (let pass = 0; pass < 2; pass++) {
         const sg = ctx.createLinearGradient(outer[0][0], outer[0][1], outer[N][0], outer[N][1]);
-        sg.addColorStop(0, "rgba(255,214,120,0)");
+        sg.addColorStop(0, "rgba(242,250,61,0)");
         sg.addColorStop(0.4, pass === 0 ? `rgba(255,214,120,${0.28 * fade})` : `rgba(255,250,232,${0.55 * fade})`);
         sg.addColorStop(1, pass === 0 ? `rgba(255,232,164,${0.5 * fade})` : `rgba(255,255,250,${0.95 * fade})`);
         ctx.beginPath();
